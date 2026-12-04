@@ -1,6 +1,9 @@
 package com.jervisffb.ui.game.icons
 
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.clearSkikoComposeImplementation
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.unit.Density
 import com.jervisffb.engine.bb2025.StandardBB2025Rules
 import com.jervisffb.engine.model.Coach
@@ -33,6 +36,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -43,6 +48,19 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class IconFactoryTests {
+
+    @BeforeTest
+    @OptIn(InternalComposeUiApi::class)
+    fun registerGraphicsBackend() {
+        // These tests create bitmaps without a Compose window to register Skiko.
+        registerSkikoComposeImplementation()
+    }
+
+    @AfterTest
+    @OptIn(InternalComposeUiApi::class)
+    fun clearGraphicsBackend() {
+        clearSkikoComposeImplementation()
+    }
 
     @Test
     fun networkFailuresUseFallbacksAndPublishTheTeamCache() = runTest {
