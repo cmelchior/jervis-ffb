@@ -23,8 +23,8 @@ import com.jervisffb.engine.commands.fsm.GotoNode
 import com.jervisffb.engine.commands.probabiliy.AddChanceObservation
 import com.jervisffb.engine.common.context.BlockContext
 import com.jervisffb.engine.common.context.FoulContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
 import com.jervisffb.engine.common.modifiers.ArmourModifier
 import com.jervisffb.engine.common.modifiers.InjuryModifier
 import com.jervisffb.engine.common.modifiers.MightyBlowInjuryModifier
@@ -256,7 +256,7 @@ object InjuryRoll: Procedure(), ChanceObservationHandler {
         }
         override fun getAvailableActions(state: Game, rules: Rules): List<GameActionDescriptor> {
             val context = state.getContext<RiskingInjuryContext>()
-            val thrownContext = state.getContextOrNull<ThrowTeamMateContext>()
+            val thrownContext = state.getContextOrNull<LaunchTeamMateContext>()
 
             val thrownPlayer = thrownContext?.thrownPlayer
             val isKnockedDown = (context.mode == RiskingInjuryMode.KNOCKED_DOWN)

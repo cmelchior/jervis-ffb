@@ -19,12 +19,13 @@ import com.jervisffb.engine.commands.fsm.ExitProcedure
 import com.jervisffb.engine.commands.fsm.GotoNode
 import com.jervisffb.engine.common.commands.SetTurnOver
 import com.jervisffb.engine.common.context.ActivatePlayerContext
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.modifiers.isRooted
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchMode
 import com.jervisffb.engine.common.procedures.actions.move.ResolveMoveTypeStep
 import com.jervisffb.engine.common.procedures.getResetPlayerTemporaryModifiersCommands
 import com.jervisffb.engine.common.procedures.getSetPlayerRushesCommand
-import com.jervisffb.engine.common.reports.ReportPickingUpPlayerToThrow
+import com.jervisffb.engine.common.reports.ReportSelectingTeamMateToLaunch
 import com.jervisffb.engine.common.utils.endActionImmediately
 import com.jervisffb.engine.fsm.ActionNode
 import com.jervisffb.engine.fsm.Node
@@ -60,14 +61,15 @@ object ThrowTeamMateAction : Procedure() {
         return compositeCommandOf(
             getSetPlayerRushesCommand(rules, player),
             AddContext(
-                ThrowTeamMateContext(
+                LaunchTeamMateContext(
                     thrower = player,
+                    mode = LaunchMode.THROW,
                 )
             )
         )
     }
     override fun onExitProcedure(state: Game, rules: Rules): Command {
-        val context = state.getContext<ThrowTeamMateContext>()
+        val context = state.getContext<LaunchTeamMateContext>()
         val activePlayerContext = state.getContext<ActivatePlayerContext>()
         return compositeCommandOf(
             RemoveContext(context),
@@ -91,7 +93,7 @@ object ThrowTeamMateAction : Procedure() {
                 return listOf(ContinueWhenReady)
             }
 
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
             val options = mutableListOf<GameActionDescriptor>()
             val thrower = context.thrower
             val throwerLocation = thrower.location
@@ -137,18 +139,18 @@ object ThrowTeamMateAction : Procedure() {
         }
 
         override fun applyAction(action: GameAction, state: Game, rules: Rules): Command {
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
             return when (action) {
                 Continue, EndAction -> ExitProcedure()
                 is PlayerSelected -> {
-                    val context = state.getContext<ThrowTeamMateContext>()
+                    val context = state.getContext<LaunchTeamMateContext>()
                     val thrownPlayer = action.getPlayer(state)
                     val willCrashLand = !thrownPlayer.hasTackleZones
                         || thrownPlayer.state == PlayerPitchState.PRONE
                         || thrownPlayer.state == PlayerPitchState.STUNNED
                         || thrownPlayer.state == PlayerPitchState.STUNNED_OWN_TURN
                     compositeCommandOf(
-                        ReportPickingUpPlayerToThrow(context, thrownPlayer),
+                        ReportSelectingTeamMateToLaunch(context, thrownPlayer),
                         UpdateContext(
                             context.copy(
                                 thrownPlayer = thrownPlayer,
@@ -178,7 +180,7 @@ object ThrowTeamMateAction : Procedure() {
             // If a player is not standing on the pitch after the move, it is a turnover,
             // otherwise they are free to continue their Throw Team-mate action.
             val moveContext = state.getContext<MoveContext>()
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
             return buildCompositeCommand {
                 if (moveContext.hasMoved) {
                     add(UpdateContext(context.copy(hasMoved = true)))
@@ -197,9 +199,9 @@ object ThrowTeamMateAction : Procedure() {
     }
 
     object ResolveThrowPlayer : ParentNode() {
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.throwPlayerStep
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.launchTeamMateStep
         override fun onExitNode(state: Game, rules: Rules): Command {
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
             return compositeCommandOf(
                 if (context.target == null && !state.isTurnOver()) {
                     // No target was selected, so no throw was attempted, continue the action.

@@ -14,6 +14,8 @@ import com.jervisffb.engine.model.context.getContext
 import com.jervisffb.engine.model.isSkillAvailable
 import com.jervisffb.engine.model.locations.OnPitchLocation
 import com.jervisffb.engine.model.locations.PitchCoordinate
+import com.jervisffb.engine.rules.common.actions.ActionType
+import com.jervisffb.engine.rules.common.actions.PlayerSpecialActionType
 import com.jervisffb.engine.rules.common.actions.PlayerStandardActionType
 import com.jervisffb.engine.rules.common.skills.SkillType
 import com.jervisffb.ui.SETTINGS_MANAGER
@@ -30,13 +32,14 @@ import com.jervisffb.ui.game.view.ToggleContextMenuOption
 object SelectMoveTypeDecorator: PitchActionDecorator<SelectMoveType> {
 
     // Actions we allow to skip manually selecting Stand Up
-    val eligibleActions = setOf(
+    val eligibleActions = setOf<ActionType>(
         PlayerStandardActionType.MOVE,
         PlayerStandardActionType.FOUL,
         PlayerStandardActionType.PASS,
         PlayerStandardActionType.BLITZ,
         PlayerStandardActionType.HAND_OFF,
-        PlayerStandardActionType.THROW_TEAM_MATE
+        PlayerStandardActionType.THROW_TEAM_MATE,
+        PlayerSpecialActionType.KICK_TEAM_MATE,
     )
 
     override fun decorate(

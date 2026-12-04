@@ -22,6 +22,7 @@ import com.jervisffb.engine.bb2025.procedures.actions.block.singleblock.SingleSt
 import com.jervisffb.engine.bb2025.procedures.actions.foul.ArgueTheCallRoll
 import com.jervisffb.engine.bb2025.procedures.actions.foul.BeingSentOff
 import com.jervisffb.engine.bb2025.procedures.actions.foul.ChainsawFoulStep
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.LaunchTeamMateStep
 import com.jervisffb.engine.bb2025.procedures.actions.move.DodgeRoll
 import com.jervisffb.engine.bb2025.procedures.actions.move.JumpStep
 import com.jervisffb.engine.bb2025.procedures.actions.move.LeapStep
@@ -113,7 +114,6 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import com.jervisffb.engine.bb2025.procedures.TeamTurn as TeamTurn2025
 import com.jervisffb.engine.bb2025.procedures.actions.pass.PassStep as PassStep2025
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.ThrowPlayerStep as ThrowPlayerStep2025
 import com.jervisffb.engine.bb2025.procedures.inducements.ApplyInducements as ApplyInducements2025
 
 /**
@@ -424,7 +424,7 @@ abstract class Rules2025(
     @Transient override val hailMaryPassStep: Procedure = HailMaryPassStep
     @Transient override val teamTurn: Procedure = TeamTurn2025
     @Transient override val passStep: Procedure = PassStep2025
-    @Transient override val throwPlayerStep: Procedure = ThrowPlayerStep2025
+    @Transient override val launchTeamMateStep: Procedure = LaunchTeamMateStep
     @Transient override val applyInducementsStep: Procedure = ApplyInducements2025
     @Transient override val setupTeam: Procedure = SetupTeam
     @Transient override val chainsawFoulStep: Procedure = ChainsawFoulStep

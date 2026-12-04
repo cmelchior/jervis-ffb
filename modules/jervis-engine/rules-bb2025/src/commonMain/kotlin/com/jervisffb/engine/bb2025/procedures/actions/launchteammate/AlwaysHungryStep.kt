@@ -1,4 +1,4 @@
-package com.jervisffb.engine.bb2025.procedures.actions.throwteammate
+package com.jervisffb.engine.bb2025.procedures.actions.launchteammate
 
 import com.jervisffb.engine.bb2025.context.AlwaysHungryContext
 import com.jervisffb.engine.bb2025.skills.AlwaysHungry
@@ -29,7 +29,7 @@ import com.jervisffb.engine.rules.Rules
 /**
  * Procedure controlling rolling for [AlwaysHungry] including side-effects.
  * If the end result is the player being fumbled, this is handled by
- * [ThrowPlayerStep]
+ * [LaunchTeamMateStep]
  */
 object AlwaysHungryStep: Procedure() {
     override val initialNode: Node = RollForAlwaysHungry

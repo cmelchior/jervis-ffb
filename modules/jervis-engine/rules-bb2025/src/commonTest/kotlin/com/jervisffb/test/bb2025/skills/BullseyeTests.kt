@@ -5,8 +5,8 @@ import com.jervisffb.engine.actions.DiceRollResults
 import com.jervisffb.engine.actions.PitchSquareSelected
 import com.jervisffb.engine.actions.PlayerSelected
 import com.jervisffb.engine.bb2025.skills.Bullseye
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
-import com.jervisffb.engine.common.procedures.actions.throwteammate.ThrowPlayerResult
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchTeamMateResult
 import com.jervisffb.engine.ext.d6
 import com.jervisffb.engine.ext.d8
 import com.jervisffb.engine.ext.playerId
@@ -71,7 +71,7 @@ class BullseyeTests: JervisGameBB2025Test() {
             PitchSquareSelected(8, 4), // Short Pass
             *qualityRoll(4.d6)
         )
-        assertEquals(ThrowPlayerResult.SUBPAR, state.getContext<ThrowTeamMateContext>().qualityRollResult)
+        assertEquals(LaunchTeamMateResult.SUBPAR, state.getContext<LaunchTeamMateContext>().qualityRollResult)
         controller.rollForward(
             DiceRollResults(4.d8, 4.d8, 4.d8), // Scatter Player
             *landingRoll(6.d6)

@@ -430,7 +430,7 @@ abstract class Rules2020(
     @Transient override val jumpStep: Procedure = JumpStep
     @Transient override val teamTurn: Procedure = BB2020TeamTurn
     @Transient override val passStep: Procedure = BB2020PassStep
-    @Transient override val throwPlayerStep: Procedure = BB2020ThrowPlayerStep
+    @Transient override val launchTeamMateStep: Procedure = BB2020ThrowPlayerStep
     @Transient override val setupTeam: Procedure = SetupTeam
 
     // Not supported in BB2020 right now, so just ignore them

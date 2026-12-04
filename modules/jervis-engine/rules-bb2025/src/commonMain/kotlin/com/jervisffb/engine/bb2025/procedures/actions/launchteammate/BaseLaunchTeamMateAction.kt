@@ -1,4 +1,4 @@
-package com.jervisffb.engine.bb2025.procedures.actions.throwteammate
+package com.jervisffb.engine.bb2025.procedures.actions.launchteammate
 
 import com.jervisffb.engine.actions.Continue
 import com.jervisffb.engine.actions.ContinueWhenReady
@@ -20,12 +20,13 @@ import com.jervisffb.engine.commands.fsm.ExitProcedure
 import com.jervisffb.engine.commands.fsm.GotoNode
 import com.jervisffb.engine.common.commands.SetTurnOver
 import com.jervisffb.engine.common.context.ActivatePlayerContext
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.modifiers.isRooted
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchMode
 import com.jervisffb.engine.common.procedures.actions.move.ResolveMoveTypeStep
 import com.jervisffb.engine.common.procedures.getResetPlayerTemporaryModifiersCommands
 import com.jervisffb.engine.common.procedures.getSetPlayerRushesCommand
-import com.jervisffb.engine.common.reports.ReportPickingUpPlayerToThrow
+import com.jervisffb.engine.common.reports.ReportSelectingTeamMateToLaunch
 import com.jervisffb.engine.common.utils.endActionImmediately
 import com.jervisffb.engine.fsm.ActionNode
 import com.jervisffb.engine.fsm.Node
@@ -48,51 +49,53 @@ import com.jervisffb.engine.utils.INVALID_GAME_STATE
 import com.jervisffb.engine.utils.addIfNotNull
 
 /**
- * Procedure for controlling a player's Throw team-mate action.
- * See page 76 in the BB2025 rulebook.
- *
- * This procedure assumes that the caller has checked that the thrower has the
- * Throw Team-mate trait.
+ * Shared activation flow for Throw Team-mate and Kick Team-mate in BB2025.
+ * See pages 76 and 130 in the BB2025 rulebook.
  */
-object ThrowTeamMateAction : Procedure() {
-    override val initialNode: Node = MoveOrThrowPlayerOrEndAction
+sealed class BaseLaunchTeamMateAction(private val mode: LaunchMode) : Procedure() {
+    override val initialNode: Node = MoveOrSelectTeamMateOrEndAction
     override fun onEnterProcedure(state: Game, rules: Rules): Command {
         val player = state.activePlayer!!
         return compositeCommandOf(
             getSetPlayerRushesCommand(rules, player),
             AddContext(
-                ThrowTeamMateContext(
+                LaunchTeamMateContext(
                     thrower = player,
+                    mode = mode,
                 )
             )
         )
     }
     override fun onExitProcedure(state: Game, rules: Rules): Command {
-        val context = state.getContext<ThrowTeamMateContext>()
+        val context = state.getContext<LaunchTeamMateContext>()
         val activePlayerContext = state.getContext<ActivatePlayerContext>()
         return compositeCommandOf(
             RemoveContext(context),
             UpdateContext(
-                activePlayerContext.copyWithMarkedAction(context.hasMoved || context.qualityRoll != null)
+                activePlayerContext.copyWithMarkedAction(context.hasMoved || context.target != null)
             ),
             *getResetPlayerTemporaryModifiersCommands(state, rules, activePlayerContext.player, Duration.END_OF_ACTION),
         )
     }
     override fun isValid(state: Game, rules: Rules) {
-        state.activePlayer ?: INVALID_GAME_STATE("No active player")
-        if (state.activePlayer?.hasSkill(SkillType.THROW_TEAMMATE) != true) {
-            INVALID_GAME_STATE("Player does not have Throw Team-mate: ${state.activePlayer}")
+        val player = state.activePlayer ?: INVALID_GAME_STATE("No active player")
+        val requiredSkill = when (mode) {
+            LaunchMode.KICK -> SkillType.KICK_TEAMMATE
+            LaunchMode.THROW -> SkillType.THROW_TEAMMATE
+        }
+        if (!player.hasSkill(requiredSkill)) {
+            INVALID_GAME_STATE("Player does not have ${requiredSkill.description}: $player")
         }
     }
 
-    object MoveOrThrowPlayerOrEndAction : ActionNode() {
+    object MoveOrSelectTeamMateOrEndAction : ActionNode() {
         override fun actionOwner(state: Game, rules: Rules): Team = state.activePlayer!!.team
         override fun getAvailableActions(state: Game, rules: Rules): List<GameActionDescriptor> {
             if (state.endActionImmediately()) {
                 return listOf(ContinueWhenReady)
             }
 
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
             val options = mutableListOf<GameActionDescriptor>()
             val thrower = context.thrower
             val throwerLocation = thrower.location
@@ -132,32 +135,30 @@ object ThrowTeamMateAction : Procedure() {
                     }
             }
 
-            // End the pass action before trying to throw the ball
             options.add(EndActionWhenReady)
 
             return options
         }
 
         override fun applyAction(action: GameAction, state: Game, rules: Rules): Command {
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
             return when (action) {
                 Continue, EndAction -> ExitProcedure()
                 is PlayerSelected -> {
-                    val context = state.getContext<ThrowTeamMateContext>()
                     val thrownPlayer = action.getPlayer(state)
                     val willCrashLand = !thrownPlayer.hasTackleZones
                         || thrownPlayer.state == PlayerPitchState.PRONE
                         || thrownPlayer.state == PlayerPitchState.STUNNED
                         || thrownPlayer.state == PlayerPitchState.STUNNED_OWN_TURN
                     compositeCommandOf(
-                        ReportPickingUpPlayerToThrow(context, thrownPlayer),
+                        ReportSelectingTeamMateToLaunch(context, thrownPlayer),
                         UpdateContext(
                             context.copy(
                                 thrownPlayer = thrownPlayer,
                                 willCrashLand = willCrashLand
                             )
                         ),
-                        GotoNode(ResolveThrowPlayer)
+                        GotoNode(ResolveLaunchTeamMate)
                     )
                 }
 
@@ -178,9 +179,9 @@ object ThrowTeamMateAction : Procedure() {
         override fun getChildProcedure(state: Game, rules: Rules): Procedure = ResolveMoveTypeStep
         override fun onExitNode(state: Game, rules: Rules): Command {
             // If a player is not standing on the pitch after the move, it is a turnover,
-            // otherwise they are free to continue their Throw Team-mate action.
+            // otherwise they are free to continue their action.
             val moveContext = state.getContext<MoveContext>()
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
             return buildCompositeCommand {
                 if (moveContext.hasMoved) {
                     add(UpdateContext(context.copy(hasMoved = true)))
@@ -192,22 +193,22 @@ object ThrowTeamMateAction : Procedure() {
                     add(SetTurnOver(TurnOver.STANDARD))
                     add(ExitProcedure())
                 } else {
-                    add(GotoNode(MoveOrThrowPlayerOrEndAction))
+                    add(GotoNode(MoveOrSelectTeamMateOrEndAction))
                 }
             }
         }
     }
 
-    object ResolveThrowPlayer : ParentNode() {
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.throwPlayerStep
+    object ResolveLaunchTeamMate : ParentNode() {
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.launchTeamMateStep
         override fun onExitNode(state: Game, rules: Rules): Command {
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
             return compositeCommandOf(
                 if (context.target == null && !state.isTurnOver()) {
-                    // No target was selected, so no throw was attempted, continue the action.
-                    GotoNode(MoveOrThrowPlayerOrEndAction)
+                    // Without a target, the player can continue the action.
+                    GotoNode(MoveOrSelectTeamMateOrEndAction)
                 } else {
-                    // Thrower is not allowed to move after the throw, regardless of the outcome.
+                    // The action ends after a throw or kick attempt.
                     ExitProcedure()
                 }
             )

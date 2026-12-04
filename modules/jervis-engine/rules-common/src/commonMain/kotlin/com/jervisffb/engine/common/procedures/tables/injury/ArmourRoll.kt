@@ -28,8 +28,8 @@ import com.jervisffb.engine.common.context.AnimalSavageryContext
 import com.jervisffb.engine.common.context.BlockContext
 import com.jervisffb.engine.common.context.ChainsawContext
 import com.jervisffb.engine.common.context.FoulContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
 import com.jervisffb.engine.common.modifiers.ArmourModifier
 import com.jervisffb.engine.common.modifiers.MightyBlowArmourModifier
 import com.jervisffb.engine.common.procedures.dicerolls.createRerollableChanceObservation
@@ -256,7 +256,7 @@ object ArmourRoll: Procedure(), ChanceObservationHandler {
             val ihsIsUseful = when (context.mode) {
                 RiskingInjuryMode.CHAINSAW -> true
                 RiskingInjuryMode.KNOCKED_DOWN -> {
-                    val throwPlayerContext = state.getContextOrNull<ThrowTeamMateContext>()
+                    val throwPlayerContext = state.getContextOrNull<LaunchTeamMateContext>()
                     val thrownPlayer = throwPlayerContext?.thrownPlayer
                     if (thrownPlayer != null && thrownPlayer == context.causedBy && context.mode == RiskingInjuryMode.KNOCKED_DOWN) {
                         thrownPlayer.isSkillAvailable(SkillType.LETHAL_FLIGHT)
@@ -360,7 +360,7 @@ object ArmourRoll: Procedure(), ChanceObservationHandler {
             val context = state.getContext<RiskingInjuryContext>()
             return when (context.mode) {
                 RiskingInjuryMode.KNOCKED_DOWN -> {
-                    val throwPlayerContext = state.getContextOrNull<ThrowTeamMateContext>()
+                    val throwPlayerContext = state.getContextOrNull<LaunchTeamMateContext>()
                     val thrownPlayer = throwPlayerContext?.thrownPlayer
                     if (thrownPlayer != null && thrownPlayer == context.causedBy && context.mode == RiskingInjuryMode.KNOCKED_DOWN) {
                         GotoNode(CheckIfLethalFlightIsApplicable)
@@ -370,6 +370,7 @@ object ArmourRoll: Procedure(), ChanceObservationHandler {
                 }
                 RiskingInjuryMode.FOUL -> GotoNode(ChooseTouseChainsaw)
                 RiskingInjuryMode.FALLING_OVER -> GotoNode(CheckIfArmBarIsApplicable)
+                RiskingInjuryMode.KICK_TEAM_MATE_FUMBLE -> INVALID_GAME_STATE("A fumbled kick skips Armour")
                 // None of these have skills that can affect the armour roll
                 RiskingInjuryMode.FIREBALL,
                 RiskingInjuryMode.BAD_LANDING,

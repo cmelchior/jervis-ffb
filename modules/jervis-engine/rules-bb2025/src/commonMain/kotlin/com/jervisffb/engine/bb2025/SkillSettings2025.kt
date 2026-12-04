@@ -45,6 +45,7 @@ import com.jervisffb.engine.bb2025.skills.IronHardSkin
 import com.jervisffb.engine.bb2025.skills.Juggernaut
 import com.jervisffb.engine.bb2025.skills.JumpUp
 import com.jervisffb.engine.bb2025.skills.Kick
+import com.jervisffb.engine.bb2025.skills.KickTeamMate
 import com.jervisffb.engine.bb2025.skills.Leader
 import com.jervisffb.engine.bb2025.skills.Leap
 import com.jervisffb.engine.bb2025.skills.LethalFlight
@@ -574,9 +575,9 @@ class SkillSettings2025: SkillSettings() {
                     }
                 }
                 SkillType.KICK_TEAMMATE -> {
-                    // addEntry(type, SkillCategory.TRAITS) { player, category, _ , expiresAt ->
-                    // TODO()
-                    // }
+                    addNoValueEntry("Kick Team-mate", type, SkillCategory.TRAITS) { player, category, expiresAt ->
+                        KickTeamMate(player, category, expiresAt)
+                    }
                 }
                 SkillType.LONER -> {
                     addIntTargetEntry("Loner(X+)", type, SkillCategory.TRAITS, 4) { player, category, value, expiresAt ->

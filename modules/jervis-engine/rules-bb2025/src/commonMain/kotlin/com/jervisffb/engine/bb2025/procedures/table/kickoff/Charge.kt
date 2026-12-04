@@ -68,7 +68,6 @@ import com.jervisffb.engine.model.inducements.Timing
 import com.jervisffb.engine.rules.DiceRollType
 import com.jervisffb.engine.rules.Rules
 import com.jervisffb.engine.rules.builder.GameType
-import com.jervisffb.engine.rules.common.actions.PlayerAction
 import com.jervisffb.engine.rules.common.actions.PlayerSpecialActionType
 import com.jervisffb.engine.rules.common.skills.Duration
 import com.jervisffb.engine.rules.common.skills.SkillType
@@ -404,8 +403,8 @@ object Charge : Procedure(), ChanceObservationHandler {
         val blitzActions = 1
         val foulActions = 0
         val throwTeamMateActions = 1
+        val kickTeamMateActions = 1
         val secureTheBallActions = 0
-        val specialActions = emptySet<PlayerAction>() // TODO Missing support for Kick Team-mate
         return ResetAvailableTeamActions(
             state.kickingTeam,
             moveActions,
@@ -416,11 +415,9 @@ object Charge : Procedure(), ChanceObservationHandler {
             foulActions,
             throwTeamMateActions,
             secureTheBallActions,
-            buildMap {
-                specialActions.forEach {
-                    put(it.type as PlayerSpecialActionType, it.availablePrTurn)
-                }
-            }
+            mapOf(
+                PlayerSpecialActionType.KICK_TEAM_MATE to kickTeamMateActions
+            )
         )
     }
 

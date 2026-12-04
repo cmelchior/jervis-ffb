@@ -7,8 +7,8 @@ import com.jervisffb.engine.actions.PitchSquareSelected
 import com.jervisffb.engine.actions.PlayerSelected
 import com.jervisffb.engine.bb2025.procedures.rerolls.StandardTeamReroll
 import com.jervisffb.engine.bb2025.skills.Swoop
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
-import com.jervisffb.engine.common.procedures.actions.throwteammate.ThrowPlayerResult
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchTeamMateResult
 import com.jervisffb.engine.ext.d3
 import com.jervisffb.engine.ext.d6
 import com.jervisffb.engine.ext.d8
@@ -61,7 +61,7 @@ class SwoopTests: JervisGameBB2025Test() {
             PitchSquareSelected(9, 4),
             *qualityRoll(6.d6), // Superb throw
         )
-        assertEquals(ThrowPlayerResult.SUPERB, state.getContext<ThrowTeamMateContext>().qualityRollResult)
+        assertEquals(LaunchTeamMateResult.SUPERB, state.getContext<LaunchTeamMateContext>().qualityRollResult)
         controller.rollForward(
             Confirm, // Use Swoop
             DirectionSelected(Direction.LEFT),
@@ -87,7 +87,7 @@ class SwoopTests: JervisGameBB2025Test() {
             PitchSquareSelected(9, 4),
             *qualityRoll(4.d6), // Subpar throw
         )
-        assertEquals(ThrowPlayerResult.SUBPAR, state.getContext<ThrowTeamMateContext>().qualityRollResult)
+        assertEquals(LaunchTeamMateResult.SUBPAR, state.getContext<LaunchTeamMateContext>().qualityRollResult)
         controller.rollForward(
             Confirm, // Use Swoop
             DirectionSelected(Direction.DOWN),

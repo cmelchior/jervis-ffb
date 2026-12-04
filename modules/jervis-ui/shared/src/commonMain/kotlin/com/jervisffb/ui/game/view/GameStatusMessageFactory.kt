@@ -25,6 +25,13 @@ import com.jervisffb.engine.bb2025.procedures.actions.block.singleblock.SingleSt
 import com.jervisffb.engine.bb2025.procedures.actions.block.singleblock.SingleStandardBlockChooseResult
 import com.jervisffb.engine.bb2025.procedures.actions.block.singleblock.SingleStandardBlockRerollDice
 import com.jervisffb.engine.bb2025.procedures.actions.foul.ChainsawFoulStep
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.AlwaysHungryRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.AlwaysHungrySquirmFreeRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.LaunchTeamMateAccuracyRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.LaunchTeamMateStep
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.SwoopDirectionRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.SwoopDistanceRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.SwoopStep
 import com.jervisffb.engine.bb2025.procedures.actions.move.JumpStep
 import com.jervisffb.engine.bb2025.procedures.actions.move.LeapRoll
 import com.jervisffb.engine.bb2025.procedures.actions.move.LeapStep
@@ -34,13 +41,6 @@ import com.jervisffb.engine.bb2025.procedures.actions.pass.PassAccuracyRoll
 import com.jervisffb.engine.bb2025.procedures.actions.pass.PassStep
 import com.jervisffb.engine.bb2025.procedures.actions.securetheball.SecureTheBallRoll
 import com.jervisffb.engine.bb2025.procedures.actions.securetheball.SecureTheBallStep
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.AlwaysHungryRoll
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.AlwaysHungrySquirmFreeRoll
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.SwoopDirectionRoll
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.SwoopDistanceRoll
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.SwoopStep
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.ThrowPlayerStep
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.ThrowTeammateAccuracyRoll
 import com.jervisffb.engine.bb2025.procedures.injury.SteadyFootingRoll
 import com.jervisffb.engine.bb2025.procedures.rerolls.TeamCaptainRoll
 import com.jervisffb.engine.bb2025.procedures.rerolls.TeamMascotRoll
@@ -63,7 +63,9 @@ import com.jervisffb.engine.common.context.BlockContext
 import com.jervisffb.engine.common.context.ChargeContext
 import com.jervisffb.engine.common.context.DesperateMeasuresRollContext
 import com.jervisffb.engine.common.context.DeviateRollContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.PrayersToNuffleRollContext
+import com.jervisffb.engine.common.context.RiskingInjuryContext
 import com.jervisffb.engine.common.procedures.AnimalSavageryRoll
 import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.Catch
@@ -89,9 +91,10 @@ import com.jervisffb.engine.common.procedures.actions.block.FoulAppearanceRoll
 import com.jervisffb.engine.common.procedures.actions.block.ProjectileVomitRoll
 import com.jervisffb.engine.common.procedures.actions.foul.BribeRoll
 import com.jervisffb.engine.common.procedures.actions.foul.FoulStep
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LandingRoll
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchMode
 import com.jervisffb.engine.common.procedures.actions.move.JumpRoll
 import com.jervisffb.engine.common.procedures.actions.move.StandardMoveStep
-import com.jervisffb.engine.common.procedures.actions.throwteammate.LandingRoll
 import com.jervisffb.engine.common.procedures.inducements.spells.FireballRoll
 import com.jervisffb.engine.common.procedures.inducements.spells.ZapRoll
 import com.jervisffb.engine.common.procedures.rerolls.LonerRoll
@@ -119,6 +122,7 @@ import com.jervisffb.engine.model.Game
 import com.jervisffb.engine.model.context.QuickSnapContext
 import com.jervisffb.engine.model.context.SteadyFootingRollContext
 import com.jervisffb.engine.model.context.getContext
+import com.jervisffb.engine.model.context.getContextOrNull
 import com.jervisffb.engine.rules.Rules
 import com.jervisffb.engine.rules.builder.DiceRollOwner
 import com.jervisffb.engine.rules.builder.GameType
@@ -197,7 +201,7 @@ class GameStatusMessageFactory(private val menuViewModel: MenuViewModel, private
             SecureTheBallStep.ChooseToUseBigHand to SkillType.BIG_HAND,
             StandardMoveStep.ChooseToUseFumblerooski to SkillType.FUMBLEROOSKI,
             SwoopStep.ChooseToUseSwoop to SkillType.SWOOP,
-            ThrowPlayerStep.ChooseToUseBullseye to SkillType.BULLSEYE,
+            LaunchTeamMateStep.ChooseToUseBullseye to SkillType.BULLSEYE,
             UseStripBallStep.ChooseToUseStripBall to SkillType.STRIP_BALL,
             com.jervisffb.engine.bb2020.procedures.actions.move.JumpStep.ChooseToUseVeryLongLegs to SkillType.VERY_LONG_LEGS,
         )
@@ -326,9 +330,7 @@ class GameStatusMessageFactory(private val menuViewModel: MenuViewModel, private
             TentaclesRoll.RollDie to "Roll D6 for Tentacles",
             TentaclesRoll.ReRollDie to "Re-roll D6 for Tentacles",
             TheKickOffEvent.RollForKickOffEvent to "Roll 2D6 for the Kick-off Event",
-            ThrowPlayerStep.BouncePlayer to "Roll D8 to Bounce the Player",
-            ThrowTeammateAccuracyRoll.ReRollDie to "Re-roll D6 to Throw Player",
-            ThrowTeammateAccuracyRoll.RollDie to "Roll D6 to Throw Player",
+            LaunchTeamMateStep.BouncePlayer to "Roll D8 to Bounce the Player",
             UnchannelledFuryRollBB2020.ReRollDie to "Re-roll D6 to avoid Unchannelle Fury",
             UnchannelledFuryRollBB2020.RollDie to "Roll D6 for Unchannelled Fury",
             UnchannelledFuryRollBB2025.ReRollDie to "Re-roll D6 to avoid Unchannelle Fury",
@@ -383,7 +385,7 @@ class GameStatusMessageFactory(private val menuViewModel: MenuViewModel, private
             TeamMascotRoll.ChooseReRollSource to "Accept Mascot Result or Re-roll D6?",
             TeamMascotStep.ChooseAnotherReroll to "Team Mascot Failed, Choose Another Team Re-roll?",
             TentaclesRoll.ChooseReRollSource to "Accept Tentacles Result or Re-roll D6?",
-            ThrowTeammateAccuracyRoll.ChooseReRollSource to "Accept Accuracy Result or Reroll D6?",
+            LaunchTeamMateAccuracyRoll.ChooseReRollSource to "Accept Accuracy Result or Reroll D6?",
             UnchannelledFuryRollBB2020.ChooseReRollSource to "Accept Unchannelled Fury Result or Reroll D6?",
             UnchannelledFuryRollBB2025.ChooseReRollSource to "Accept Unchannelled Fury Result or Reroll D6?",
             ZapRoll.ChooseReRollSource to "Accept Zap! Result or Re-roll D6?",
@@ -590,7 +592,7 @@ class GameStatusMessageFactory(private val menuViewModel: MenuViewModel, private
                     false -> "Waiting for opponent to use Mighty Blow"
                 }
             },
-            ThrowTeammateAccuracyRoll.ChooseToUseStrongArm to { isActiveClient, _, _ ->
+            LaunchTeamMateAccuracyRoll.ChooseToUseStrongArm to { isActiveClient, _, _ ->
                 when (isActiveClient) {
                     true -> "Use Strong Arm to improve the Accuracy Roll?"
                     false -> "Waiting for opponent to use Strong Arm"
@@ -801,6 +803,35 @@ class GameStatusMessageFactory(private val menuViewModel: MenuViewModel, private
                 when (isActiveClient) {
                     true -> "Select a player to use Arm Bar"
                     false -> "Waiting for opponent to use Arm Bar"
+                }
+            },
+            LaunchTeamMateAccuracyRoll.RollDie to { isActiveClient, serverDiceRolls, state ->
+                val action = when (state.getContext<LaunchTeamMateContext>().mode) {
+                    LaunchMode.KICK -> "Kick"
+                    LaunchMode.THROW -> "Throw"
+                }
+                when (isActiveClient && !serverDiceRolls) {
+                    true -> "Roll D6 to $action Player"
+                    false -> null
+                }
+            },
+            LaunchTeamMateAccuracyRoll.ReRollDie to { isActiveClient, serverDiceRolls, state ->
+                val action = when (state.getContext<LaunchTeamMateContext>().mode) {
+                    LaunchMode.KICK -> "Kick"
+                    LaunchMode.THROW -> "Throw"
+                }
+                when (isActiveClient && !serverDiceRolls) {
+                    true -> "Re-roll D6 to $action Player"
+                    false -> null
+                }
+            },
+            InjuryRoll.RollDice to { isActiveClient, serverDiceRolls, state ->
+                val context = state.getContextOrNull<RiskingInjuryContext>()
+                when {
+                    context?.mode != RiskingInjuryMode.KICK_TEAM_MATE_FUMBLE -> null
+                    serverDiceRolls -> "Server rolls 2D6 for the fumbled kick Injury Roll"
+                    isActiveClient -> "Roll 2D6 for the fumbled kick Injury Roll"
+                    else -> "Waiting for the fumbled kick Injury Roll"
                 }
             },
             InjuryRoll.ChooseToUseArmBar to { isActiveClient, _, _ ->

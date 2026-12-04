@@ -7,7 +7,7 @@ import com.jervisffb.engine.actions.NoRerollSelected
 import com.jervisffb.engine.actions.PitchSquareSelected
 import com.jervisffb.engine.actions.PlayerSelected
 import com.jervisffb.engine.bb2025.skills.StrongArm
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.modifiers.QualityModifier
 import com.jervisffb.engine.ext.d6
 import com.jervisffb.engine.ext.d8
@@ -50,7 +50,7 @@ class StrongArmTests: JervisGameBB2025Test() {
             PitchSquareSelected(11, 4), // Quick Pass - No modifiers
             Confirm, // Use Strong Arm
         )
-        assertTrue(state.getContext<ThrowTeamMateContext>().qualityRollModifiers.contains(QualityModifier.STRONG_ARM))
+        assertTrue(state.getContext<LaunchTeamMateContext>().qualityRollModifiers.contains(QualityModifier.STRONG_ARM))
         controller.rollForward(
             4.d6, // Should only succeed with +1 from Strong Arm
             NoRerollSelected(),
@@ -72,7 +72,7 @@ class StrongArmTests: JervisGameBB2025Test() {
             PitchSquareSelected(9, 4), // Short Pass (-1)
             Confirm, // Use Strong Arm
         )
-        assertTrue(state.getContext<ThrowTeamMateContext>().qualityRollModifiers.contains(QualityModifier.STRONG_ARM))
+        assertTrue(state.getContext<LaunchTeamMateContext>().qualityRollModifiers.contains(QualityModifier.STRONG_ARM))
         controller.rollForward(
             5.d6, // Should only succeed with +1 from Strong Arm
             NoRerollSelected(),

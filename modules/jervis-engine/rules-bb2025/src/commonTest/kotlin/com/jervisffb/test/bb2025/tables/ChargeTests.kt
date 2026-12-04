@@ -9,6 +9,7 @@ import com.jervisffb.engine.actions.EndTurn
 import com.jervisffb.engine.actions.ForegoActivationSelected
 import com.jervisffb.engine.actions.NoRerollSelected
 import com.jervisffb.engine.actions.PitchSquareSelected
+import com.jervisffb.engine.actions.PlayerActionSelected
 import com.jervisffb.engine.actions.PlayerSelected
 import com.jervisffb.engine.actions.PlayersSelected
 import com.jervisffb.engine.actions.SelectPlayerAction
@@ -23,6 +24,7 @@ import com.jervisffb.engine.model.Direction
 import com.jervisffb.engine.model.PlayerPitchState
 import com.jervisffb.engine.model.locations.PitchCoordinate
 import com.jervisffb.engine.rules.common.actions.BlockType
+import com.jervisffb.engine.rules.common.actions.PlayerSpecialActionType
 import com.jervisffb.engine.rules.common.actions.PlayerStandardActionType
 import com.jervisffb.engine.rules.common.skills.SkillType
 import com.jervisffb.engine.utils.singleInstanceOf
@@ -38,11 +40,13 @@ import com.jervisffb.test.moveTo
 import com.jervisffb.test.utils.SelectSingleBlockDieResult
 import com.jervisffb.test.utils.SelectSkillReroll
 import com.jervisffb.test.utils.TeamRerollSelected
+import com.jervisffb.test.utils.assertActive
+import com.jervisffb.test.utils.assertCoordinates
 import com.jervisffb.test.utils.assertStanding
 import com.jervisffb.test.utils.assertStunned
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -174,17 +178,71 @@ class ChargeTests: JervisGameBB2025Test() {
     }
 
     @Test
-    @Ignore
     fun charge_kickTeamMate() {
-        // - [ ] 1 Kick Teammate
-        TODO()
+        val players = listOf("H6".playerId, "H7".playerId, "H8".playerId, "H9".playerId)
+        val firstKicker = homeTeam["H9".playerId].apply {
+            addSkill(SkillType.KICK_TEAMMATE)
+        }
+        val secondKicker = homeTeam["H6".playerId].apply {
+            addSkill(SkillType.KICK_TEAMMATE)
+            addSkill(SkillType.THROW_TEAMMATE)
+        }
+        val kickedPlayer = homeTeam["H10".playerId].apply {
+            strength = 2
+            addSkill(SkillType.RIGHT_STUFF)
+        }
+        controller.rollForward(
+            *defaultBB2020Pregame(),
+            *defaultSetup(),
+            *defaultKickOffHomeTeam(
+                kickoffEvent = arrayOf(
+                    DiceRollResults(6.d6, 4.d6), // Roll Charge
+                    1.d3, // How many players to activate.
+                    PlayersSelected(players),
+                    *activatePlayer(firstKicker, PlayerSpecialActionType.KICK_TEAM_MATE),
+                    SmartMoveTo(10, 7),
+                    PlayerSelected(kickedPlayer),
+                    PitchSquareSelected(11, 7),
+                    6.d6, // Kick
+                    NoRerollSelected(),
+                    DiceRollResults(2.d8, 2.d8, 2.d8),  // Scatter
+                    6.d6, // Landing
+                    NoRerollSelected()
+                ),
+                bounce = null
+            )
+        )
+        assertEquals(PitchCoordinate(11, 4), kickedPlayer.coordinates)
+        kickedPlayer.assertStanding()
+        homeTeam.assertActive()
+        assertEquals(0, homeTeam.turnData.availableSpecialActions.getValue(PlayerSpecialActionType.KICK_TEAM_MATE))
+        assertEquals(1, homeTeam.turnData.throwTeamMateActions)
+
+        controller.rollForward(PlayerSelected(secondKicker))
+        val actions = controller.getAvailableActions().get<SelectPlayerAction>().actions
+        assertFalse(actions.any { it.type == PlayerSpecialActionType.KICK_TEAM_MATE })
+        assertTrue(actions.any { it.type == PlayerStandardActionType.THROW_TEAM_MATE })
+        controller.rollForward(
+            PlayerActionSelected(PlayerStandardActionType.THROW_TEAM_MATE),
+            SmartMoveTo(10, 3),
+            PlayerSelected(kickedPlayer),
+            PitchSquareSelected(10, 4),
+            6.d6,
+            NoRerollSelected(),
+            DiceRollResults(4.d8, 4.d8, 4.d8),
+            6.d6,
+            NoRerollSelected(),
+        )
+        assertEquals(0, homeTeam.turnData.throwTeamMateActions)
+        kickedPlayer.assertCoordinates(7, 4)
     }
 
     @Test
     fun charge_onlyListedActions() {
         val players = listOf("H6".playerId, "H7".playerId, "H8".playerId, "H9".playerId)
         homeTeam["H9".playerId].addSkill(SkillType.THROW_TEAMMATE)
-        // homeTeam["H9".playerId].addSkill(SkillType.KICK_TEAMMATE)
+        homeTeam["H9".playerId].addSkill(SkillType.KICK_TEAMMATE)
+        homeTeam["H9".playerId].addSkill(SkillType.PUNT)
         controller.rollForward(
             *defaultBB2020Pregame(),
             *defaultSetup(),
@@ -199,10 +257,11 @@ class ChargeTests: JervisGameBB2025Test() {
             )
         )
         controller.getAvailableActions().singleInstanceOf<SelectPlayerAction>().let {
-            assertEquals(3, it.actions.size)
+            assertEquals(4, it.actions.size)
             assertTrue(it.actions.any { it.type == PlayerStandardActionType.MOVE })
             assertTrue(it.actions.any { it.type == PlayerStandardActionType.BLITZ })
             assertTrue(it.actions.any { it.type == PlayerStandardActionType.THROW_TEAM_MATE })
+            assertTrue(it.actions.any { it.type == PlayerSpecialActionType.KICK_TEAM_MATE })
         }
     }
 

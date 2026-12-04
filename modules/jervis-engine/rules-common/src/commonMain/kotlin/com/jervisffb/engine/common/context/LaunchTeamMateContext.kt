@@ -1,6 +1,7 @@
 package com.jervisffb.engine.common.context
 
-import com.jervisffb.engine.common.procedures.actions.throwteammate.ThrowPlayerResult
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchMode
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchTeamMateResult
 import com.jervisffb.engine.model.Player
 import com.jervisffb.engine.model.context.ProcedureContext
 import com.jervisffb.engine.model.locations.PitchCoordinate
@@ -11,8 +12,9 @@ import com.jervisffb.engine.utils.sum
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 
-data class ThrowTeamMateContext(
+data class LaunchTeamMateContext(
     val thrower: Player,
+    val mode: LaunchMode,
     val thrownPlayer: Player? = null,
     val hasMoved: Boolean = false,
     // Target of the throw in the current step. This means it will be updated when the ball scatters, deviates, etc.
@@ -20,7 +22,7 @@ data class ThrowTeamMateContext(
     val range: Range? = null,
     val qualityRoll: D6DieRoll? = null,
     val qualityRollModifiers: PersistentList<DiceModifier> = persistentListOf(),
-    val qualityRollResult: ThrowPlayerResult? = null,
+    val qualityRollResult: LaunchTeamMateResult? = null,
 
     // BB2020: If a player without TZ or prone/stunned are thrown they will bounce one
     // extra time before landing. They will automatically fail the landing roll. This is called
@@ -38,7 +40,7 @@ data class ThrowTeamMateContext(
     val knockedDownWhenLanding: Boolean = false,
     // If the player scattered, deviated or bounced into the crowd while holding the ball.
     // The ball should be thrown in from this square.
-    val outOfBoundsAt: PitchCoordinate? = null
+    val outOfBoundsAt: PitchCoordinate? = null,
 ) : ProcedureContext {
     val isQualityRollSuccess: Boolean
         get() {

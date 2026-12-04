@@ -1,11 +1,11 @@
 package com.jervisffb.engine.common.reports
 
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.model.context.LandingRollContext
 import com.jervisffb.engine.reports.LogCategory
 import com.jervisffb.engine.reports.LogEntry
 
-class ReportPlayerLandingInSquare(context: ThrowTeamMateContext, rollContext: LandingRollContext) : LogEntry() {
+class ReportPlayerLandingInSquare(context: LaunchTeamMateContext, rollContext: LandingRollContext) : LogEntry() {
     override val category: LogCategory = LogCategory.GAME_PROGRESS
     override val message: String = buildString {
         if (rollContext.isSuccess) {

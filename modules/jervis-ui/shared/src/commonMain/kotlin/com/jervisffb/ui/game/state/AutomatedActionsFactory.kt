@@ -38,14 +38,14 @@ import com.jervisffb.engine.bb2025.procedures.actions.block.push.CreatePushChain
 import com.jervisffb.engine.bb2025.procedures.actions.block.push.FollowUpStep
 import com.jervisffb.engine.bb2025.procedures.actions.block.push.UseStripBallStep
 import com.jervisffb.engine.bb2025.procedures.actions.block.singleblock.SingleStandardBlockChooseResult
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.LaunchTeamMateAccuracyRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.LaunchTeamMateStep
 import com.jervisffb.engine.bb2025.procedures.actions.move.JumpStep
 import com.jervisffb.engine.bb2025.procedures.actions.move.LeapRoll
 import com.jervisffb.engine.bb2025.procedures.actions.move.LeapStep
 import com.jervisffb.engine.bb2025.procedures.actions.pass.PassAccuracyRoll
 import com.jervisffb.engine.bb2025.procedures.actions.pass.PassStep
 import com.jervisffb.engine.bb2025.procedures.actions.securetheball.SecureTheBallStep
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.ThrowPlayerStep
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.ThrowTeammateAccuracyRoll
 import com.jervisffb.engine.bb2025.procedures.injury.FallingOver2025
 import com.jervisffb.engine.bb2025.procedures.injury.KnockedDown2025
 import com.jervisffb.engine.bb2025.procedures.rerolls.TeamCaptainRoll
@@ -53,9 +53,9 @@ import com.jervisffb.engine.bb2025.procedures.rerolls.UseBrawlerReroll
 import com.jervisffb.engine.bb2025.skills.SafePairOfHandsStep
 import com.jervisffb.engine.bb2025.skills.SureHands
 import com.jervisffb.engine.common.actions.createRandomAction
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.PassContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
 import com.jervisffb.engine.common.procedures.Catch
 import com.jervisffb.engine.common.procedures.CatchRoll
 import com.jervisffb.engine.common.procedures.DealWithSecretWeaponsStep
@@ -388,7 +388,7 @@ class AutomatedActionsFactory(
             return Confirm
         }
 
-        if (menuViewModel.isFeatureEnabled(Feature.ALWAYS_USE_STRONG_ARM) && (currentNode == ThrowTeammateAccuracyRoll.ChooseToUseStrongArm)) {
+        if (menuViewModel.isFeatureEnabled(Feature.ALWAYS_USE_STRONG_ARM) && (currentNode == LaunchTeamMateAccuracyRoll.ChooseToUseStrongArm)) {
             return Confirm
         }
 
@@ -443,10 +443,10 @@ class AutomatedActionsFactory(
             return Confirm
         }
 
-        if (menuViewModel.isFeatureEnabled(Feature.ALWAYS_USE_BULLSEYE) && (currentNode == ThrowPlayerStep.ChooseToUseBullseye)) {
+        if (menuViewModel.isFeatureEnabled(Feature.ALWAYS_USE_BULLSEYE) && (currentNode == LaunchTeamMateStep.ChooseToUseBullseye)) {
             // If the throw is at the limit of the thrown range, the Coach should choose (as they might want to scatter beyond it)
             // Otherwise we can automatically apply Bullseye.
-            val context = controller.state.getContext<ThrowTeamMateContext>()
+            val context = controller.state.getContext<LaunchTeamMateContext>()
             val target = context.target ?: PitchCoordinate.UNKNOWN
             val rules = controller.rules
             val range = rules.rangeRuler.measure(context.thrower, target)

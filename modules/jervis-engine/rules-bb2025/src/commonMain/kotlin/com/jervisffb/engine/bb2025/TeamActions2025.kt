@@ -7,8 +7,9 @@ import com.jervisffb.engine.bb2025.procedures.actions.block.ChainsawAction
 import com.jervisffb.engine.bb2025.procedures.actions.block.ChompAction
 import com.jervisffb.engine.bb2025.procedures.actions.block.MultipleBlockAction
 import com.jervisffb.engine.bb2025.procedures.actions.foul.FoulAction
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.KickTeamMateAction
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.ThrowTeamMateAction
 import com.jervisffb.engine.bb2025.procedures.actions.securetheball.SecureTheBallAction
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.ThrowTeamMateAction
 import com.jervisffb.engine.bb2025.skills.HypnoticGazeAction
 import com.jervisffb.engine.common.procedures.actions.block.ProjectileVomitAction
 import com.jervisffb.engine.common.procedures.actions.block.StabAction
@@ -147,7 +148,15 @@ class TeamActions2025 : TeamActions() {
                         compulsory = false,
                     )
                 }
-//                PlayerSpecialActionType.KICK_TEAM_MATE -> TODO()
+                PlayerSpecialActionType.KICK_TEAM_MATE -> PlayerAction(
+                    name = "Kick Team-mate",
+                    type = PlayerSpecialActionType.KICK_TEAM_MATE,
+                    countsAs = null,
+                    availablePrTurn = 1,
+                    worksDuringBlitz = false,
+                    procedure = KickTeamMateAction,
+                    compulsory = false,
+                )
                 PlayerSpecialActionType.MULTIPLE_BLOCK -> {
                     PlayerAction(
                         name = "Multiple Block",

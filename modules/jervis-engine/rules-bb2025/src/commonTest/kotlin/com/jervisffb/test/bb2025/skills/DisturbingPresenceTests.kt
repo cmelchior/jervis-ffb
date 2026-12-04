@@ -1,6 +1,8 @@
 package com.jervisffb.test.bb2025.skills
 
+import com.jervisffb.engine.actions.Cancel
 import com.jervisffb.engine.actions.DiceRollResults
+import com.jervisffb.engine.actions.NoRerollSelected
 import com.jervisffb.engine.actions.PassTypeSelected
 import com.jervisffb.engine.actions.PitchSquareSelected
 import com.jervisffb.engine.actions.PlayerSelected
@@ -9,15 +11,17 @@ import com.jervisffb.engine.bb2025.procedures.rerolls.StandardTeamReroll
 import com.jervisffb.engine.bb2025.skills.DisturbingPresence
 import com.jervisffb.engine.common.context.CatchContext
 import com.jervisffb.engine.common.context.InterceptionContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.PassContext
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
 import com.jervisffb.engine.common.modifiers.DisturbingPresenceModifier
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchTeamMateResult
 import com.jervisffb.engine.common.procedures.actions.pass.PassingType
 import com.jervisffb.engine.ext.d6
 import com.jervisffb.engine.ext.d8
 import com.jervisffb.engine.ext.playerId
 import com.jervisffb.engine.model.context.getContext
 import com.jervisffb.engine.rules.common.actions.PassType
+import com.jervisffb.engine.rules.common.actions.PlayerSpecialActionType
 import com.jervisffb.engine.rules.common.actions.PlayerStandardActionType
 import com.jervisffb.engine.rules.common.skills.SkillType
 import com.jervisffb.engine.utils.sum
@@ -31,6 +35,7 @@ import com.jervisffb.test.qualityRoll
 import com.jervisffb.test.throwBall
 import com.jervisffb.test.utils.TeamRerollSelected
 import com.jervisffb.test.utils.assertCoordinates
+import com.jervisffb.test.utils.assertKnockedOut
 import com.jervisffb.test.utils.assertNoActivePlayer
 import com.jervisffb.test.utils.assertStanding
 import com.jervisffb.test.utils.makeDistracted
@@ -150,7 +155,7 @@ class DisturbingPresenceTests: JervisGameBB2025Test() {
             PitchSquareSelected(8, 4),
             *qualityRoll(1.d6),
         )
-        val context = state.getContext<ThrowTeamMateContext>()
+        val context = state.getContext<LaunchTeamMateContext>()
         assertTrue(context.qualityRollModifiers.any { it is DisturbingPresenceModifier })
         assertEquals(-4, context.qualityRollModifiers.sum())
 
@@ -249,10 +254,24 @@ class DisturbingPresenceTests: JervisGameBB2025Test() {
         assertEquals(-8, context.passingModifiers.sum())
     }
 
-    @Ignore
     @Test
-    fun doesNotWorkOnKickTeammate() {
-        // TODO Waiting for Kick Team-mate support
+    fun worksOnKickTeammate() {
+        setupAndStartThrowTeamMateGame()
+        val kicker = awayTeam["A1".playerId].apply {
+            addSkill(SkillType.KICK_TEAMMATE)
+        }
+        val kickedPlayer = awayTeam["A13".playerId]
+        homeTeam["H1".playerId].addSkill(SkillType.DISTURBING_PRESENCE)
+        controller.rollForward(
+            *activatePlayer(kicker, PlayerSpecialActionType.KICK_TEAM_MATE),
+            PlayerSelected(kickedPlayer),
+            PitchSquareSelected(8, 4),
+            5.d6, // Modified to 1 by range, marking and Disturbing Presence
+        )
+        val context = state.getContext<LaunchTeamMateContext>()
+        assertEquals(LaunchTeamMateResult.FUMBLED, context.qualityRollResult)
+        controller.rollForward(NoRerollSelected(), DiceRollResults(1.d6, 1.d6), Cancel)
+        kickedPlayer.assertKnockedOut()
     }
 
     @Test

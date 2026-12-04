@@ -2,10 +2,10 @@ package com.jervisffb.engine.bb2020.procedures.actions.throwteammate
 
 import com.jervisffb.engine.actions.D6Result
 import com.jervisffb.engine.commands.Command
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.modifiers.DisturbingPresenceModifier
 import com.jervisffb.engine.common.modifiers.QualityModifier
-import com.jervisffb.engine.common.procedures.actions.throwteammate.ThrowPlayerResult
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchTeamMateResult
 import com.jervisffb.engine.common.procedures.dicerolls.D6WithPlayerRerollProcedure
 import com.jervisffb.engine.common.procedures.dicerolls.RerollData
 import com.jervisffb.engine.fsm.Node
@@ -29,7 +29,7 @@ import kotlinx.collections.immutable.toPersistentList
 /**
  * Implement the Quality Roll as described on page 53 in the rulebook.
  *
- * The result is stored in [ThrowTeamMateContext] and it is up
+ * The result is stored in [LaunchTeamMateContext] and it is up
  * to the caller to determine what to do with the result.
  */
 object QualityRoll: D6WithPlayerRerollProcedure() {
@@ -37,32 +37,32 @@ object QualityRoll: D6WithPlayerRerollProcedure() {
     override val initialNode: Node get() = RollDie
     override fun onEnterRollProcedure(state: Game, rules: Rules): Command? = null
     override fun onExitRollProcedure(state: Game, rules: Rules): Command? = null
-    override fun isValid(state: Game, rules: Rules) = state.assertContext<ThrowTeamMateContext>()
-    override fun getActionOwner(state: Game): Player = state.getContext<ThrowTeamMateContext>().thrower
+    override fun isValid(state: Game, rules: Rules) = state.assertContext<LaunchTeamMateContext>()
+    override fun getActionOwner(state: Game): Player = state.getContext<LaunchTeamMateContext>().thrower
 
     override val RollDie = object : AbstractRollDie() {
         override fun updateContext(state: Game, rules: Rules, d6: D6Result): ProcedureContext {
-            return updateThrowTeamMateContext(state, rules, d6, false)
+            return updateLaunchTeamMateContext(state, rules, d6, false)
         }
     }
 
     override val ChooseReRollSource = object : AbstractChooseRerollSource() {
         override fun getRerollData(state: Game, rules: Rules): RerollData {
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
             return RerollData(context.thrower, context.qualityRoll!!, null)
         }
     }
 
     override val ReRollDie = object : AbstractReRollDie() {
         override fun updateContext(state: Game, rules: Rules, d6: D6Result): ProcedureContext {
-            return updateThrowTeamMateContext(state, rules, d6, true)
+            return updateLaunchTeamMateContext(state, rules, d6, true)
         }
     }
 
     // HELPER METHODS
 
-    private fun updateThrowTeamMateContext(state: Game, rules: Rules, d6: D6Result, reroll: Boolean): ThrowTeamMateContext {
-        val context = state.getContext<ThrowTeamMateContext>()
+    private fun updateLaunchTeamMateContext(state: Game, rules: Rules, d6: D6Result, reroll: Boolean): LaunchTeamMateContext {
+        val context = state.getContext<LaunchTeamMateContext>()
         val modifiers = mutableListOf<DiceModifier>()
 
         // Range modifier
@@ -101,12 +101,12 @@ object QualityRoll: D6WithPlayerRerollProcedure() {
         val passingStat = context.thrower.passing ?: Int.MAX_VALUE
         val modifierTotal = modifiers.sum()
         val result = when {
-            context.thrower.passing == null -> ThrowPlayerResult.FUMBLED
-            d6.value == 1 -> ThrowPlayerResult.FUMBLED
-            d6.value == 6 -> ThrowPlayerResult.SUPERB
-            d6.value + modifierTotal == 1 -> ThrowPlayerResult.TERRIBLE
-            d6.value + modifierTotal >= passingStat -> ThrowPlayerResult.SUPERB
-            d6.value + modifierTotal < passingStat -> ThrowPlayerResult.SUCCESSFUL
+            context.thrower.passing == null -> LaunchTeamMateResult.FUMBLED
+            d6.value == 1 -> LaunchTeamMateResult.FUMBLED
+            d6.value == 6 -> LaunchTeamMateResult.SUPERB
+            d6.value + modifierTotal == 1 -> LaunchTeamMateResult.TERRIBLE
+            d6.value + modifierTotal >= passingStat -> LaunchTeamMateResult.SUPERB
+            d6.value + modifierTotal < passingStat -> LaunchTeamMateResult.SUCCESSFUL
             else -> INVALID_GAME_STATE("Unsupported result: ${d6.value}, target: $passingStat, modifierTotal: $modifierTotal")
         }
 

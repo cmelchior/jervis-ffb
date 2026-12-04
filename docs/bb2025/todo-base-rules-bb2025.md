@@ -236,7 +236,7 @@ book.
         - [x] Free move actions
         - [x] 1 Blitz
         - [x] 1 Throw Teammate
-        - [ ] 1 Kick Teammate
+        - [x] 1 Kick Team-mate alongside 1 Throw Team-mate
         - [ ] Stab during Blitz
         - [ ] Chainsaw during Blitz
         - [x] No other actions or special actions

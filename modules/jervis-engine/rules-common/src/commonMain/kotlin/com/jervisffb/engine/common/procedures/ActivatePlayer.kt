@@ -125,7 +125,7 @@ object ActivatePlayer : Procedure() {
                             SetAvailableSpecialActions.markAsUsed(activeTeam, PlayerSpecialActionType.HYPNOTIC_GAZE)
                         )
                     }
-                    PlayerSpecialActionType.KICK_TEAM_MATE -> TODO()
+                    PlayerSpecialActionType.KICK_TEAM_MATE -> SetAvailableSpecialActions.markAsUsed(activeTeam, PlayerSpecialActionType.KICK_TEAM_MATE)
                     PlayerSpecialActionType.MULTIPLE_BLOCK -> {
                         compositeCommandOf(
                             SetSpecialActionSkillUsed(player, player.getSkill(SkillType.MULTIPLE_BLOCK), true),

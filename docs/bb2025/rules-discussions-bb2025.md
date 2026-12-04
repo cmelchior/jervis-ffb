@@ -49,8 +49,8 @@ proposed semantics:
 - One player can declare a Throw Team-mate action
 - One player can declare a Kick Team-mate action
 - Special Actions that replace the block part of a Blitz action will work.
-- All skills/traits granting standalone special actions will not work. This
-  includes:
+- Kick Team-mate is the only standalone Special Action available during Charge.
+  The following standalone actions are excluded:
   - Ball & Chain
   - Bombardier
   - Breathe Fire

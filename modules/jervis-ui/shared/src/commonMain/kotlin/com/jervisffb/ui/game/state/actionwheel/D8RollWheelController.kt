@@ -6,8 +6,8 @@ import com.jervisffb.engine.ActionRequest
 import com.jervisffb.engine.actions.D8Result
 import com.jervisffb.engine.actions.GameAction
 import com.jervisffb.engine.actions.safeDiceRollCast
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.ThrowPlayerStep
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.LaunchTeamMateStep
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.ext.d8
 import com.jervisffb.engine.fsm.Node
@@ -123,9 +123,9 @@ object BounceBallRollWheelController : D8RollWheelController() {
 
 object BouncePlayerRollWheelController : D8RollWheelController() {
     override val buttonIdPrefix: String = "bounce-player"
-    override val rollDiceNode: Node = ThrowPlayerStep.BouncePlayer
+    override val rollDiceNode: Node = LaunchTeamMateStep.BouncePlayer
     override val diceRollType: DiceRollType = DiceRollType.BOUNCE
     override fun getActionWheelCenter(state: Game): PitchCoordinate? {
-        return state.getContextOrNull<ThrowTeamMateContext>()?.thrownPlayer?.coordinates
+        return state.getContextOrNull<LaunchTeamMateContext>()?.thrownPlayer?.coordinates
     }
 }

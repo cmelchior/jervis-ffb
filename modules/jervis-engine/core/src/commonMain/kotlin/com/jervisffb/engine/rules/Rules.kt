@@ -486,8 +486,8 @@ interface Rules : RulesParameters {
     val teamTurn: Procedure
     /** The procedure resolving a pass throw (bb2020.PassStep vs bb2025.PassStep). */
     val passStep: Procedure
-    /** The procedure resolving the throwing part of a Throw Team-mate action (bb2020.ThrowPlayerStep vs bb2025.ThrowPlayerStep). */
-    val throwPlayerStep: Procedure
+    /** Resolves a team-mate launch after the player to throw or kick has been selected. */
+    val launchTeamMateStep: Procedure
     /** The procedure resolving Apply Inducements. BB2025-only; BB2020 uses `DummyProcedure`. */
     val applyInducementsStep: Procedure
     /** The procedure for setting up a team before a drive. */

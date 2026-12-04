@@ -18,14 +18,14 @@ import com.jervisffb.engine.bb2025.procedures.actions.block.push.CreatePushChain
 import com.jervisffb.engine.bb2025.procedures.actions.block.push.FollowUpStep
 import com.jervisffb.engine.bb2025.procedures.actions.block.push.UseStripBallStep
 import com.jervisffb.engine.bb2025.procedures.actions.foul.ChainsawFoulStep
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.LaunchTeamMateAccuracyRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.LaunchTeamMateStep
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.SwoopStep
 import com.jervisffb.engine.bb2025.procedures.actions.move.JumpStep
 import com.jervisffb.engine.bb2025.procedures.actions.move.LeapStep
 import com.jervisffb.engine.bb2025.procedures.actions.move.PogoStep
 import com.jervisffb.engine.bb2025.procedures.actions.pass.PassStep
 import com.jervisffb.engine.bb2025.procedures.actions.securetheball.SecureTheBallStep
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.SwoopStep
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.ThrowPlayerStep
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.ThrowTeammateAccuracyRoll
 import com.jervisffb.engine.bb2025.procedures.injury.FallingOver2025
 import com.jervisffb.engine.bb2025.procedures.injury.KnockedDown2025
 import com.jervisffb.engine.bb2025.skills.SafePairOfHandsStep
@@ -35,9 +35,9 @@ import com.jervisffb.engine.common.context.BlockContext
 import com.jervisffb.engine.common.context.BothDownContext
 import com.jervisffb.engine.common.context.CatchContext
 import com.jervisffb.engine.common.context.FoulContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.PassContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
 import com.jervisffb.engine.common.procedures.Catch
 import com.jervisffb.engine.common.procedures.Pickup
 import com.jervisffb.engine.common.procedures.RegenerationRoll
@@ -209,10 +209,10 @@ object UseBlockWheelController: UseSkillWheelController(SkillType.BLOCK) {
 
 object UseBullseyeWheelController: UseSkillWheelController(SkillType.BULLSEYE) {
     override val nodes: Set<Node> = setOf(
-        ThrowPlayerStep.ChooseToUseBullseye,
+        LaunchTeamMateStep.ChooseToUseBullseye,
     )
     override fun getActionWheelCenter(state: Game): PitchCoordinate {
-        val player = state.getContext<ThrowTeamMateContext>().thrower
+        val player = state.getContext<LaunchTeamMateContext>().thrower
         return player.coordinates
     }
 }
@@ -456,10 +456,10 @@ object UseStripBallWheelController: UseSkillWheelController(SkillType.STRIP_BALL
 
 object UseStrongArmWheelController: UseSkillWheelController(SkillType.STRONG_ARM) {
     override val nodes: Set<Node> = setOf(
-        ThrowTeammateAccuracyRoll.ChooseToUseStrongArm,
+        LaunchTeamMateAccuracyRoll.ChooseToUseStrongArm,
     )
     override fun getActionWheelCenter(state: Game): PitchCoordinate {
-        val context = state.getContext<ThrowTeamMateContext>()
+        val context = state.getContext<LaunchTeamMateContext>()
         val player = context.thrower
         return player.coordinates
     }

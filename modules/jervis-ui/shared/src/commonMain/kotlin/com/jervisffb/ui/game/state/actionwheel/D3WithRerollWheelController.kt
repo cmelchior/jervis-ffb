@@ -4,7 +4,7 @@ import com.jervisffb.engine.actions.D3Result
 import com.jervisffb.engine.bb2025.context.BallAndChainContext
 import com.jervisffb.engine.bb2025.context.SwoopContext
 import com.jervisffb.engine.bb2025.procedures.actions.ballandchain.BallAndChainDirectionRoll
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.SwoopDirectionRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.SwoopDirectionRoll
 import com.jervisffb.engine.bb2025.skills.PuntDirectionRoll
 import com.jervisffb.engine.common.context.PuntContext
 import com.jervisffb.engine.fsm.Node

@@ -134,7 +134,7 @@ open class AbstractTestRules: Rules {
     override val hailMaryPassStep: Procedure = DummyProcedure
     override val teamTurn: Procedure = DummyProcedure
     override val passStep: Procedure = DummyProcedure
-    override val throwPlayerStep: Procedure = DummyProcedure
+    override val launchTeamMateStep: Procedure = DummyProcedure
     override val applyInducementsStep: Procedure = DummyProcedure
     override val setupTeam: Procedure = DummyProcedure
     override val fullGameStep: Procedure = DummyProcedure

@@ -55,8 +55,8 @@ import com.jervisffb.ui.game.model.UiPitchPlayer
 import com.jervisffb.ui.game.model.UiPitchSquare
 import com.jervisffb.ui.game.state.UiActionProviderGroup
 import com.jervisffb.ui.game.state.actionwheel.AccuracyBB2020WheelController
+import com.jervisffb.ui.game.state.actionwheel.AccuracyBB2025LaunchTeamMateWheelController
 import com.jervisffb.ui.game.state.actionwheel.AccuracyBB2025PassWheelController
-import com.jervisffb.ui.game.state.actionwheel.AccuracyBB2025ThrowTeamMateWheelController
 import com.jervisffb.ui.game.state.actionwheel.AlertDefenseRollWheelController
 import com.jervisffb.ui.game.state.actionwheel.AlwaysHungrySquirmFreeWheelController
 import com.jervisffb.ui.game.state.actionwheel.AlwaysHungryWheelController
@@ -313,7 +313,7 @@ class UiGameController(
     val actionWheelControllers = setOf(
         AccuracyBB2020WheelController,
         AccuracyBB2025PassWheelController,
-        AccuracyBB2025ThrowTeamMateWheelController,
+        AccuracyBB2025LaunchTeamMateWheelController,
         AlwaysHungryWheelController,
         AlwaysHungrySquirmFreeWheelController,
         AnimalSavageryWheelController,

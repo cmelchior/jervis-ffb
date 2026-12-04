@@ -1,4 +1,4 @@
-package com.jervisffb.engine.bb2025.procedures.actions.throwteammate
+package com.jervisffb.engine.bb2025.procedures.actions.launchteammate
 
 import com.jervisffb.engine.actions.CancelWhenReady
 import com.jervisffb.engine.actions.Confirm

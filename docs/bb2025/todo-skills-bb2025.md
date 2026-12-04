@@ -74,7 +74,8 @@ a test class in `modules/jervis-engine/src/commonTest/kotlin/dk/ilios/jervis/bb2
   - [x] Agility Roll + 1 to block
   - [x] Does not work on Special Actions when Prone (Stab, Projectile Vomit, Breathe Fire)
   - [ ] Jump Up Block cannot be replaced by special actions, e.g Stab Projectile Vomit, Breathe Fire, Chainsaw
-  - [ ] Work on Special Actions with a move component (figure out the exact details): Kick Team-mate, Punt
+  - [x] Stand up for free during Kick Team-mate
+  - [ ] Work on Punt (figure out the exact details)
   - [x] Free to stand up during Move
   - [x] Free to stand up during Blitz
   - [x] Free to stand up during Hand-off
@@ -316,7 +317,7 @@ a test class in `modules/jervis-engine/src/commonTest/kotlin/dk/ilios/jervis/bb2
   - [x] Pass Action
   - [x] Throw Team-mate Action
   - [ ] Throw Bomb Special Action
-  - [ ] Does not work on Kick Team-mate
+  - [x] Applies to the Kick Team-mate accuracy roll within 3 squares
   - [x] Intercept Roll
   - [x] Catch Roll
   - [x] Only works within 3 squares
@@ -635,7 +636,11 @@ a test class in `modules/jervis-engine/src/commonTest/kotlin/dk/ilios/jervis/bb2
   - [x] Nothing happens on failure
   - [x] Action ends after rolling for the gaze
 - [x] Insignificant*
-- [ ] Kick Team-mate
+- [x] Kick Team-mate ([implementation plan](../kick-team-mate.md))
+  - [x] Require trait
+  - [x] Works as Throw Team-mate
+  - [x] Automatically converts stunned to KO 
+  - [x] Can also Throw Team-mate, even if Kick is used and vice versa 
 - [x] Loner (X+)*
   - [x] Requires X to use the reroll. Reroll is used
   - [x] Failing Roll keeps original roll. Reroll is used.

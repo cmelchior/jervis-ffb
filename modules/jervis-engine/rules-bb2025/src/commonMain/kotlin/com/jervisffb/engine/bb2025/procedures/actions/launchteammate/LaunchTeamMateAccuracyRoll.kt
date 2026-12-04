@@ -1,4 +1,4 @@
-package com.jervisffb.engine.bb2025.procedures.actions.throwteammate
+package com.jervisffb.engine.bb2025.procedures.actions.launchteammate
 
 import com.jervisffb.engine.actions.CancelWhenReady
 import com.jervisffb.engine.actions.Confirm
@@ -11,11 +11,11 @@ import com.jervisffb.engine.commands.Command
 import com.jervisffb.engine.commands.compositeCommandOf
 import com.jervisffb.engine.commands.context.UpdateContext
 import com.jervisffb.engine.commands.fsm.GotoNode
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.modifiers.AccuracyModifier
 import com.jervisffb.engine.common.modifiers.DisturbingPresenceModifier
 import com.jervisffb.engine.common.modifiers.QualityModifier
-import com.jervisffb.engine.common.procedures.actions.throwteammate.ThrowPlayerResult
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchTeamMateResult
 import com.jervisffb.engine.common.procedures.dicerolls.D6WithPlayerRerollProcedure
 import com.jervisffb.engine.common.procedures.dicerolls.RerollData
 import com.jervisffb.engine.common.reports.ReportSkillUsed
@@ -43,24 +43,24 @@ import kotlinx.collections.immutable.toPersistentList
  * Implement the Accuracy Roll for Throw Teammate as described on page 77 in the
  * BB2025 rulebook.
  *
- * The result is stored in [ThrowTeamMateContext] and it is up to the caller to
+ * The result is stored in [LaunchTeamMateContext] and it is up to the caller to
  * determine what to do with the result.
  */
-object ThrowTeammateAccuracyRoll: D6WithPlayerRerollProcedure() {
+object LaunchTeamMateAccuracyRoll: D6WithPlayerRerollProcedure() {
     override val rollType: DiceRollType = DiceRollType.ACCURACY
     override val initialNode: Node = ChooseToUseStrongArm
     override fun onEnterRollProcedure(state: Game, rules: Rules): Command {
-        val context = state.getContext<ThrowTeamMateContext>()
+        val context = state.getContext<LaunchTeamMateContext>()
         return UpdateContext(addInitialModifiersToContext(context, state, rules))
     }
     override fun onExitRollProcedure(state: Game, rules: Rules): Command? = null
-    override fun isValid(state: Game, rules: Rules) = state.assertContext<ThrowTeamMateContext>()
-    override fun getActionOwner(state: Game): Player = state.getContext<ThrowTeamMateContext>().thrower
+    override fun isValid(state: Game, rules: Rules) = state.assertContext<LaunchTeamMateContext>()
+    override fun getActionOwner(state: Game): Player = state.getContext<LaunchTeamMateContext>().thrower
 
     object ChooseToUseStrongArm: ActionNode() {
         override fun actionOwner(state: Game, rules: Rules): Team = getActionOwner(state).team
         override fun getAvailableActions(state: Game, rules: Rules): List<GameActionDescriptor> {
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
             val isStrongArmAvailable = context.thrower.isSkillAvailable(SkillType.STRONG_ARM)
             return if (isStrongArmAvailable) {
                 listOf(ConfirmWhenReady, CancelWhenReady)
@@ -70,7 +70,7 @@ object ThrowTeammateAccuracyRoll: D6WithPlayerRerollProcedure() {
         }
 
         override fun applyAction(action: GameAction, state: Game, rules: Rules): Command {
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
 
             val useStrongArm = (action == Confirm)
             return if (useStrongArm) {
@@ -87,27 +87,27 @@ object ThrowTeammateAccuracyRoll: D6WithPlayerRerollProcedure() {
 
     override val RollDie = object : AbstractRollDie() {
         override fun updateContext(state: Game, rules: Rules, d6: D6Result): ProcedureContext {
-            return updateThrowTeamMateContext(state, d6, reroll = false)
+            return updateLaunchTeamMateContext(state, d6, reroll = false)
         }
     }
 
     override val ChooseReRollSource = object : AbstractChooseRerollSource() {
         override fun getRerollData(state: Game, rules: Rules): RerollData {
-            val context = state.getContext<ThrowTeamMateContext>()
+            val context = state.getContext<LaunchTeamMateContext>()
             return RerollData(context.thrower, context.qualityRoll!!, null)
         }
     }
 
     override val ReRollDie = object : AbstractReRollDie() {
         override fun updateContext(state: Game, rules: Rules, d6: D6Result): ProcedureContext {
-            return updateThrowTeamMateContext(state, d6, reroll = true)
+            return updateLaunchTeamMateContext(state, d6, reroll = true)
         }
     }
 
     // HELPER METHODS
 
-    private fun addInitialModifiersToContext(context: ThrowTeamMateContext, state: Game, rules: Rules): ThrowTeamMateContext {
-        val context = state.getContext<ThrowTeamMateContext>()
+    private fun addInitialModifiersToContext(context: LaunchTeamMateContext, state: Game, rules: Rules): LaunchTeamMateContext {
+        val context = state.getContext<LaunchTeamMateContext>()
         val modifiers = mutableListOf<DiceModifier>()
 
         // Range modifier
@@ -145,8 +145,8 @@ object ThrowTeammateAccuracyRoll: D6WithPlayerRerollProcedure() {
         )
     }
 
-    private fun updateThrowTeamMateContext(state: Game, d6: D6Result, reroll: Boolean): ThrowTeamMateContext {
-        val context = state.getContext<ThrowTeamMateContext>()
+    private fun updateLaunchTeamMateContext(state: Game, d6: D6Result, reroll: Boolean): LaunchTeamMateContext {
+        val context = state.getContext<LaunchTeamMateContext>()
 
         // Calculate throw result.
         val passingStat = context.thrower.passing ?: Int.MAX_VALUE
@@ -154,13 +154,13 @@ object ThrowTeammateAccuracyRoll: D6WithPlayerRerollProcedure() {
         val result = when {
             // The value can be modified below 1. Players with PA 1+ will fumble
             // on a modified 0 and below.
-            context.thrower.passing == null -> ThrowPlayerResult.FUMBLED
-            d6.value == 6 -> ThrowPlayerResult.SUPERB
-            d6.value == 1 && passingStat != 1 -> ThrowPlayerResult.FUMBLED
-            d6.value + modifierTotal <= 1 && passingStat > 1 -> ThrowPlayerResult.FUMBLED
-            d6.value + modifierTotal <= 0 && passingStat == 1 -> ThrowPlayerResult.FUMBLED
-            d6.value + modifierTotal >= passingStat -> ThrowPlayerResult.SUPERB
-            d6.value + modifierTotal < passingStat -> ThrowPlayerResult.SUBPAR
+            context.thrower.passing == null -> LaunchTeamMateResult.FUMBLED
+            d6.value == 6 -> LaunchTeamMateResult.SUPERB
+            d6.value == 1 && passingStat != 1 -> LaunchTeamMateResult.FUMBLED
+            d6.value + modifierTotal <= 1 && passingStat > 1 -> LaunchTeamMateResult.FUMBLED
+            d6.value + modifierTotal <= 0 && passingStat == 1 -> LaunchTeamMateResult.FUMBLED
+            d6.value + modifierTotal >= passingStat -> LaunchTeamMateResult.SUPERB
+            d6.value + modifierTotal < passingStat -> LaunchTeamMateResult.SUBPAR
             else -> INVALID_GAME_STATE("Unsupported result: ${d6.value}, target: $passingStat, modifierTotal: $modifierTotal")
         }
 

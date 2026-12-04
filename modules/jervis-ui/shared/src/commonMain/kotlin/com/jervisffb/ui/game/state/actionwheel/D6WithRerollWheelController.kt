@@ -17,15 +17,15 @@ import com.jervisffb.engine.bb2025.procedures.actions.block.ChainsawRoll
 import com.jervisffb.engine.bb2025.procedures.actions.block.ChompRoll
 import com.jervisffb.engine.bb2025.procedures.actions.block.DauntlessRoll
 import com.jervisffb.engine.bb2025.procedures.actions.block.JumpUpRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.AlwaysHungryRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.AlwaysHungrySquirmFreeRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.LaunchTeamMateAccuracyRoll
+import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.SwoopDistanceRoll
 import com.jervisffb.engine.bb2025.procedures.actions.move.LeapRoll
 import com.jervisffb.engine.bb2025.procedures.actions.move.PogoRoll
 import com.jervisffb.engine.bb2025.procedures.actions.pass.InterceptionRoll
 import com.jervisffb.engine.bb2025.procedures.actions.pass.PassAccuracyRoll
 import com.jervisffb.engine.bb2025.procedures.actions.securetheball.SecureTheBallRoll
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.AlwaysHungryRoll
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.AlwaysHungrySquirmFreeRoll
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.SwoopDistanceRoll
-import com.jervisffb.engine.bb2025.procedures.actions.throwteammate.ThrowTeammateAccuracyRoll
 import com.jervisffb.engine.bb2025.procedures.injury.SteadyFootingRoll
 import com.jervisffb.engine.bb2025.procedures.rerolls.TeamCaptainRoll
 import com.jervisffb.engine.bb2025.procedures.rerolls.TeamMascotRoll
@@ -40,6 +40,7 @@ import com.jervisffb.engine.common.context.CatchContext
 import com.jervisffb.engine.common.context.ChainsawContext
 import com.jervisffb.engine.common.context.InterceptionContext
 import com.jervisffb.engine.common.context.InterceptionRollContext
+import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.LonerRollContext
 import com.jervisffb.engine.common.context.PassContext
 import com.jervisffb.engine.common.context.ProRollContext
@@ -48,7 +49,6 @@ import com.jervisffb.engine.common.context.PuntContext
 import com.jervisffb.engine.common.context.ReallyStupidRollContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
 import com.jervisffb.engine.common.context.TakeRootRollContext
-import com.jervisffb.engine.common.context.ThrowTeamMateContext
 import com.jervisffb.engine.common.context.UnchannelledFuryRollContext
 import com.jervisffb.engine.common.procedures.AnimalSavageryRoll
 import com.jervisffb.engine.common.procedures.CatchRoll
@@ -57,8 +57,8 @@ import com.jervisffb.engine.common.procedures.RegenerationRoll
 import com.jervisffb.engine.common.procedures.actions.block.FoulAppearanceContext
 import com.jervisffb.engine.common.procedures.actions.block.FoulAppearanceRoll
 import com.jervisffb.engine.common.procedures.actions.block.ProjectileVomitRoll
+import com.jervisffb.engine.common.procedures.actions.launchteammate.LandingRoll
 import com.jervisffb.engine.common.procedures.actions.move.JumpRoll
-import com.jervisffb.engine.common.procedures.actions.throwteammate.LandingRoll
 import com.jervisffb.engine.common.procedures.inducements.spells.FireBallContext
 import com.jervisffb.engine.common.procedures.inducements.spells.FireballRoll
 import com.jervisffb.engine.common.procedures.inducements.spells.ZapContext
@@ -175,19 +175,19 @@ object AccuracyBB2025PassWheelController : D6WithRerollWheelController() {
     }
 }
 
-object AccuracyBB2025ThrowTeamMateWheelController : D6WithRerollWheelController() {
+object AccuracyBB2025LaunchTeamMateWheelController : D6WithRerollWheelController() {
     override val buttonIdPrefix: String = "quality"
     override val diceRollType: DiceRollType = DiceRollType.ACCURACY
-    override val rollDiceNode: Node = ThrowTeammateAccuracyRoll.RollDie
-    override val chooseRerollSourceNode: Node = ThrowTeammateAccuracyRoll.ChooseReRollSource
-    override val rerollDiceNode: Node = ThrowTeammateAccuracyRoll.ReRollDie
+    override val rollDiceNode: Node = LaunchTeamMateAccuracyRoll.RollDie
+    override val chooseRerollSourceNode: Node = LaunchTeamMateAccuracyRoll.ChooseReRollSource
+    override val rerollDiceNode: Node = LaunchTeamMateAccuracyRoll.ReRollDie
 
     override fun getActionWheelCenter(state: Game): PitchCoordinate {
-        return state.getContext<ThrowTeamMateContext>().thrower.coordinates
+        return state.getContext<LaunchTeamMateContext>().thrower.coordinates
     }
 
     override fun getOriginalRoll(state: Game): D6Result {
-        val context = state.getContext<ThrowTeamMateContext>()
+        val context = state.getContext<LaunchTeamMateContext>()
         return context.qualityRoll!!.originalRoll
     }
 }
@@ -768,7 +768,7 @@ object LandingWheelController : D6WithRerollWheelController() {
     override val chooseRerollSourceNode: Node = LandingRoll.ChooseReRollSource
     override val rerollDiceNode: Node = LandingRoll.ReRollDie
     override fun getActionWheelCenter(state: Game): PitchCoordinate {
-        return state.getContext<ThrowTeamMateContext>().thrownPlayer!!.coordinates
+        return state.getContext<LaunchTeamMateContext>().thrownPlayer!!.coordinates
     }
     override fun getOriginalRoll(state: Game): D6Result {
         val context = state.getContext<LandingRollContext>()

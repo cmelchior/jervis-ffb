@@ -56,8 +56,11 @@ object RiskingInjuryRoll: Procedure() {
     override fun onEnterProcedure(state: Game, rules: Rules): Command {
         val context = state.getContext<RiskingInjuryContext>()
         return UpdateContext(context.copy(
-            stunnedCountsAsKnockout = context.player.hasSkill(SkillType.BALL_AND_CHAIN)
-                && context.mode != RiskingInjuryMode.PUSHED_INTO_CROWD,
+            stunnedCountsAsKnockout = when (context.mode) {
+                RiskingInjuryMode.KICK_TEAM_MATE_FUMBLE -> true
+                RiskingInjuryMode.PUSHED_INTO_CROWD -> false
+                else -> context.player.hasSkill(SkillType.BALL_AND_CHAIN)
+            },
         ))
     }
     override fun onExitProcedure(state: Game, rules: Rules): Command {
@@ -89,7 +92,7 @@ object RiskingInjuryRoll: Procedure() {
                     RiskingInjuryMode.PLACED_PRONE, RiskingInjuryMode.FALLING_OVER,
                     RiskingInjuryMode.KNOCKED_DOWN, RiskingInjuryMode.BAD_LANDING, RiskingInjuryMode.FIREBALL,
                 )
-                if (context.mode == RiskingInjuryMode.PUSHED_INTO_CROWD || bypassArmour) {
+                if (context.mode in setOf(RiskingInjuryMode.PUSHED_INTO_CROWD, RiskingInjuryMode.KICK_TEAM_MATE_FUMBLE) || bypassArmour) {
                     GotoNode(RollForInjury)
                 } else {
                     GotoNode(RollForAmour)
