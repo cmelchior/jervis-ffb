@@ -25,7 +25,8 @@ import kotlinx.collections.immutable.persistentListOf
  */
 data class UiPitchSquare(
     val coordinates: PitchCoordinate,
-    val player: PlayerId? = null, // Reference to the player present in this field.
+    val player: PlayerId? = null, // The grounded player in this square.
+    val thrownPlayer: PlayerId? = null, // A launched player passing through or about to land in this square.
     val focusStyle: UiFocusStyle? = null,
     val isBallOnGround: Boolean = false,
     val isBallExiting: Boolean = false,

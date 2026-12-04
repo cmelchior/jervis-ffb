@@ -513,8 +513,8 @@ fun MultipleSelectUserActionDialog(
             }
             val result = DiceRollResults(selectedRolls.filterNotNull())
             val resultText = if (result.rolls.size < dialog.dice.size) null else dialog.result(result)
-            val dialogColor = if (dialog.owner?.isHomeTeam() ?: true) JervisTheme.rulebookRed else JervisTheme.rulebookBlue
-            val buttonColor = if (dialog.owner?.isHomeTeam() ?: true) JervisTheme.rulebookBlue else JervisTheme.rulebookRed
+            val dialogColor = if (dialog.useHomeTeamColors) JervisTheme.homeTeamColor else JervisTheme.awayTeamColor
+            val buttonColor = if (dialog.useHomeTeamColors) JervisTheme.awayTeamColor else JervisTheme.homeTeamColor
             JervisDialog(
                 title = dialog.title,
                 icon = {

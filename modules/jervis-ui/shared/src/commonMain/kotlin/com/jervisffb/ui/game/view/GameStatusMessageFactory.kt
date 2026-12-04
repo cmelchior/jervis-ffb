@@ -330,7 +330,6 @@ class GameStatusMessageFactory(private val menuViewModel: MenuViewModel, private
             TentaclesRoll.RollDie to "Roll D6 for Tentacles",
             TentaclesRoll.ReRollDie to "Re-roll D6 for Tentacles",
             TheKickOffEvent.RollForKickOffEvent to "Roll 2D6 for the Kick-off Event",
-            LaunchTeamMateStep.BouncePlayer to "Roll D8 to Bounce the Player",
             UnchannelledFuryRollBB2020.ReRollDie to "Re-roll D6 to avoid Unchannelle Fury",
             UnchannelledFuryRollBB2020.RollDie to "Roll D6 for Unchannelled Fury",
             UnchannelledFuryRollBB2025.ReRollDie to "Re-roll D6 to avoid Unchannelle Fury",
@@ -823,6 +822,15 @@ class GameStatusMessageFactory(private val menuViewModel: MenuViewModel, private
                 when (isActiveClient && !serverDiceRolls) {
                     true -> "Re-roll D6 to $action Player"
                     false -> null
+                }
+            },
+            LaunchTeamMateStep.BouncePlayer to { isActiveClient, serverDiceRolls, state ->
+                val context = state.getContext<LaunchTeamMateContext>()
+                val player = context.thrownPlayer?.name ?: "the player"
+                when {
+                    serverDiceRolls || !isActiveClient -> null
+                    context.fallOverWhenLanding -> "Roll D8 to Bounce $player before they Fall Over"
+                    else -> "Roll D8 to Bounce $player"
                 }
             },
             InjuryRoll.RollDice to { isActiveClient, serverDiceRolls, state ->

@@ -984,6 +984,7 @@ class UiGameController(
         return UiPitchSquare(
             coordinates = coordinate,
             player = square.player?.id,
+            thrownPlayer = square.thrownPlayer?.id,
             focusStyle = focusStyle,
         )
     }

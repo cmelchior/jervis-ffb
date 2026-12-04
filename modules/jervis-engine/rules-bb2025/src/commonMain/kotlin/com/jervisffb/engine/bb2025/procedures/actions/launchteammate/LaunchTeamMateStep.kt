@@ -682,6 +682,12 @@ object LaunchTeamMateStep: Procedure(), ChanceObservationHandler {
             val throwContext = state.getContext<LaunchTeamMateContext>()
             val thrownPlayer = throwContext.thrownPlayer ?: INVALID_GAME_STATE("Could not find thrown player: $throwContext")
             return compositeCommandOf(
+                // A crash landing can skip the Landing roll that normally
+                // places the player on the pitch, so always place them here.
+                when (thrownPlayer.isBeingThrown) {
+                    true -> SetPlayerLocation(thrownPlayer, thrownPlayer.coordinates)
+                    false -> null
+                },
                 state.balls.firstOrNull { it.state == BallState.ON_GROUND && it.coordinates == throwContext.target }?.let {
                     SetBallState.bouncing(it)
                 },

@@ -42,7 +42,10 @@ class MultipleChoiceUserInputDialog(
     override var owner: Team? = null,
     val width: Dp = DialogSize.MEDIUM,
     val movable: Boolean = true,
+    private val targetIsHomeTeam: Boolean? = null,
 ) : UserInputDialog {
+    val useHomeTeamColors: Boolean
+        get() = targetIsHomeTeam ?: owner?.isHomeTeam() ?: true
 
     companion object {
 
@@ -141,7 +144,7 @@ class MultipleChoiceUserInputDialog(
             )
         }
 
-        fun createArmourRollDialog(id: GameActionId, player: Player): UserInputDialog {
+        fun createArmourRollDialog(id: GameActionId, player: Player): MultipleChoiceUserInputDialog {
             return MultipleChoiceUserInputDialog(
                 title = "Armour roll",
                 message = "Roll 2D6 to break armour for ${player.name}",
@@ -154,10 +157,11 @@ class MultipleChoiceUserInputDialog(
                     rolls.sum().toString()
                 },
                 nextActionId = id,
+                targetIsHomeTeam = player.team.isHomeTeam(),
             )
         }
 
-        fun createInjuryRollDialog(id: GameActionId, rules: Rules, player: Player): UserInputDialog {
+        fun createInjuryRollDialog(id: GameActionId, rules: Rules, player: Player): MultipleChoiceUserInputDialog {
             return MultipleChoiceUserInputDialog(
                 title = "Injury roll",
                 message = "Roll 2D6 for an injury on ${player.name}",
@@ -171,6 +175,7 @@ class MultipleChoiceUserInputDialog(
                     "${result.title} (${rolls.sum()})"
                 },
                 nextActionId = id,
+                targetIsHomeTeam = player.team.isHomeTeam(),
             )
         }
 

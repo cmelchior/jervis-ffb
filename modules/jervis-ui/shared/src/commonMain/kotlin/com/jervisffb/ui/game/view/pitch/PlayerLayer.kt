@@ -48,49 +48,52 @@ fun PlayerLayer(
     val pitchSizeData = LocalPitchData.current.size
     val playersFlow = remember { vm.observeSnapshot() }
     val snapshot: UiGameSnapshot? by playersFlow.collectAsState(null)
-    if (snapshot == null) return
+    val gameSnapshot = snapshot ?: return
     // Needed to keep player zIndexes from creating problems on other layers
     Box(modifier = Modifier.fillMaxSize()) {
-        snapshot!!.squares.forEach { (coordinates, square) ->
-            val id = square.player ?: return@forEach
-            val player = snapshot!!.players[id] ?: return@forEach
+        gameSnapshot.squares.forEach { (coordinates, square) ->
+            if (square.player == null && square.thrownPlayer == null) return@forEach
+            for (id in listOfNotNull(square.player, square.thrownPlayer)) {
+                val player = gameSnapshot.players[id] ?: continue
 
-            // Players leaving the pitch change how many children this loop emits, so without a
-            // key every player after the gap would move to a different composition slot and
-            // throw away its remembered icons/indicators.
-            key(id) {
-                val playerSize = pitchSizeData.getPlayerSquareSize(player.size)
-                val pitchPlayer = if (player.location == coordinates) player else player.copy(location = coordinates)
-                val xDiff = playerSize.width - pitchSizeData.squareSize.width
-                val yDiff = playerSize.height - pitchSizeData.squareSize.height
+                // Keep remembered icons and indicators tied to each player as the pitch changes.
+                key(id) {
+                    val playerSize = pitchSizeData.getPlayerSquareSize(player.size)
+                    val pitchPlayer = if (player.location == coordinates) player else player.copy(location = coordinates)
+                    val xDiff = playerSize.width - pitchSizeData.squareSize.width
+                    val yDiff = playerSize.height - pitchSizeData.squareSize.height
 
-                // We want players at the bottom-right to be above players on the top-left.
-                // So we can just enumerate the zIndexes using the player coordinates.
-                val zIndex = (coordinates.x + 1) * coordinates.y
-                Box(
-                    modifier = Modifier
-                        .zIndex(zIndex.toFloat())
-                        .pixelSize(playerSize)
-                        .offset {
-                            IntOffset(
-                                x = (coordinates.x * pitchSizeData.squareSize.width - xDiff / 2f).roundToInt(),
-                                y = (coordinates.y * pitchSizeData.squareSize.height - yDiff / 2f).roundToInt()
-                            )
-                        }
-                ) {
-                    PlayerWithIndicators(
-                        vm.screenModel,
-                        Modifier,
-                        square,
-                        pitchPlayer,
-                        null,  // TODO We need to also pass that in here. Not really. This is handled by the general hover channel...This design needs to be revisited
-                    )
+                    // Draw airborne players in front of grounded sprites. Lift the sprite during
+                    // a collision so both players are visible while resolving the knockdown.
+                    val isAirborne = (id == square.thrownPlayer)
+                    val airborneZOffset = if (isAirborne) pitchSizeData.squaresPrRow * pitchSizeData.squaresPrColumn else 0
+                    val collisionLift = if (isAirborne && square.player != null) pitchSizeData.squareSize.height / 3f else 0f
+                    val zIndex = (coordinates.x + 1) * coordinates.y + airborneZOffset
+                    Box(
+                        modifier = Modifier
+                            .zIndex(zIndex.toFloat())
+                            .pixelSize(playerSize)
+                            .offset {
+                                IntOffset(
+                                    x = (coordinates.x * pitchSizeData.squareSize.width - xDiff / 2f).roundToInt(),
+                                    y = (coordinates.y * pitchSizeData.squareSize.height - yDiff / 2f - collisionLift).roundToInt()
+                                )
+                            }
+                    ) {
+                        PlayerWithIndicators(
+                            vm.screenModel,
+                            Modifier,
+                            square,
+                            pitchPlayer,
+                            null,  // TODO We need to also pass that in here. Not really. This is handled by the general hover channel...This design needs to be revisited
+                        )
+                    }
                 }
             }
         }
 
-        if (snapshot?.showReferee == true) {
-            val refereeCoordinates = snapshot?.refereeCoordinates
+        if (gameSnapshot.showReferee) {
+            val refereeCoordinates = gameSnapshot.refereeCoordinates
             val refereeSize = pitchSizeData.getPlayerSquareSize(PlayerSize.STANDARD)
             val xDiff = refereeSize.width - pitchSizeData.squareSize.width
             val yDiff = refereeSize.height - pitchSizeData.squareSize.height
