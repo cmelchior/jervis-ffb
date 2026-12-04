@@ -362,8 +362,13 @@ class FumbblApi(private val coachName: String? = null, private var oauthToken: S
                 null to allSpecialRules
             }
             GameVersion.BB2025 -> {
-                val league: RegionalSpecialRule = allSpecialRules.single { it is RegionalSpecialRule } as RegionalSpecialRule
-                val teamRules = allSpecialRules.filter { it is TeamSpecialRule }
+                // In BB7, teams do not have a regional rule
+                val regionalRules = allSpecialRules.filterIsInstance<RegionalSpecialRule>()
+                val league = when {
+                    regionalRules.isEmpty() && jervisRoster.leagues.isEmpty() -> null
+                    else -> regionalRules.single()
+                }
+                val teamRules = allSpecialRules.filterIsInstance<TeamSpecialRule>()
                 league to teamRules
             }
         }

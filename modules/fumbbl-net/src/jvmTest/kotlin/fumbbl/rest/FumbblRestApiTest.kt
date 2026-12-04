@@ -1,6 +1,7 @@
 package fumbbl.rest
 
 import com.jervisffb.engine.bb2020.FumbblBB2020Rules
+import com.jervisffb.engine.bb2025.BB7Rules2025
 import com.jervisffb.engine.bb2025.StandardBB2025Rules
 import com.jervisffb.engine.ext.playerNo
 import com.jervisffb.engine.model.Coach
@@ -13,6 +14,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FumbblRestApiTest {
@@ -61,6 +63,16 @@ class FumbblRestApiTest {
         val team = SerializedTeam.deserialize(rules, file.getOrThrow().team, Coach.UNKNOWN)
         assertEquals("Chamaquitos Bbox", team.name)
         assertEquals(RegionalSpecialRule.BADLANDS_BRAWL, team.league)
+    }
+
+    // Test for http://github.com/cmelchior/jervis-ffb/issues/102
+    @Test
+    fun loadSevensTeam() = runBlocking {
+        val rules = BB7Rules2025()
+        val file = api.loadTeam(1302308, rules).getOrThrow()
+        val team = SerializedTeam.deserialize(rules, file.team, Coach.UNKNOWN)
+        assertEquals("Bedlinburg Beerguts", team.name)
+        assertNull(team.league)
     }
 
     @Test

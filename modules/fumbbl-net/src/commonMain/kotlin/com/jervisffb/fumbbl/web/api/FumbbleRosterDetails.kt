@@ -18,7 +18,7 @@ public data class FumbbleRosterDetails(
     // public val raisePosition: Any?,
     public val rookiePosition: String,
     public val maxBigGuys: Int,
-    public val info: String,
+    public val info: String? = null,
     public val stats: RosterStats,
     public val playable: String,
     // public val keywords: List<Any?>,

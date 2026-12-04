@@ -247,30 +247,30 @@ private fun extractField(field: FumbblField): Pitch {
 internal fun mapFumbblPositionName(positionName: String): String =
     FUMBBL_STAR_PLAYER_ALIASES[positionName]
         ?: when (positionName) {
-    "Anointed Blitzer" -> "Tomb Kings Blitzer"
-    "Anointed Thrower" -> "Tomb Kings Thrower"
-    "Bloodborn Marauder" -> "Bloodborn Marauder Lineman"
-    "Chaos Dwarf Flamesmith" -> "Flamesmith"
-    "Dwarf Blocker Lineman" -> "Dwarf Lineman"
-    "Eagle Warrior" -> "Eagle Warrior Linewoman"
-    "Elf Blitzer" -> "Blitzer"
-    "Elf Catcher" -> "Catcher"
-    "Elf Lineman" -> "Lineman"
-    "Elf Thrower" -> "Thrower"
-    "High Elf Lineman" -> "Lineman"
-    "Hobgoblin Sneaky Stabba" -> "Sneaky Stabba"
-    "Human Blitzer" -> "Blitzer"
-    "Human Catcher" -> "Catcher"
-    "Human Thrower" -> "Thrower"
-    "Minotaur" -> "Enslaved Minotaur"
-    "Piranha Warrior" -> "Piranha Warrior Blitzer"
-    "Python Warrior" -> "Python Warrior Thrower"
-    "Skaven Clanrat" -> "Skaven Clanrat Lineman"
-    "Skaven Thrower" -> "Thrower"
-    "Skink Lineman" -> "Skink Runner Lineman"
-    "Troll" -> "Untrained Troll"
-    else -> positionName
-}
+            "Anointed Blitzer" -> "Tomb Kings Blitzer"
+            "Anointed Thrower" -> "Tomb Kings Thrower"
+            "Bloodborn Marauder" -> "Bloodborn Marauder Lineman"
+            "Chaos Dwarf Flamesmith" -> "Flamesmith"
+            "Dwarf Blocker Lineman" -> "Dwarf Lineman"
+            "Eagle Warrior" -> "Eagle Warrior Linewoman"
+            "Elf Blitzer" -> "Blitzer"
+            "Elf Catcher" -> "Catcher"
+            "Elf Lineman" -> "Lineman"
+            "Elf Thrower" -> "Thrower"
+            "High Elf Lineman" -> "Lineman"
+            "Hobgoblin Sneaky Stabba" -> "Sneaky Stabba"
+            "Human Blitzer" -> "Blitzer"
+            "Human Catcher" -> "Catcher"
+            "Human Thrower" -> "Thrower"
+            "Minotaur" -> "Enslaved Minotaur"
+            "Piranha Warrior" -> "Piranha Warrior Blitzer"
+            "Python Warrior" -> "Python Warrior Thrower"
+            "Skaven Clanrat" -> "Skaven Clanrat Lineman"
+            "Skaven Thrower" -> "Thrower"
+            "Skink Lineman" -> "Skink Runner Lineman"
+            "Troll" -> "Untrained Troll"
+            else -> positionName
+        }
 
 internal val FUMBBL_STAR_PLAYER_ALIASES = mapOf(
     "'Captain' Karina von Riesz" to "Captain Karina von Riesz",

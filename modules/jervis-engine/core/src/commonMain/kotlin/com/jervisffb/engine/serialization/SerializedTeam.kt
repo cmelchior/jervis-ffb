@@ -117,8 +117,15 @@ data class SerializedTeam(
                 specialRules.addAll(teamData.specialRules)
                 teamData.league.let { savedLeague ->
                     // Leagues are only required in BB2025. They are not used in BB2020, but we will accept them being set here.
-                    if (version == GameVersion.BB2025 && !teamData.roster.leagues.contains(savedLeague)) {
-                        error("Team (${teamData.name}) is using a league not supported: $savedLeague is not in ${teamData.roster.leagues.joinToString { it.description }}")
+                    // Also, BB7 teams from FUMBBL does not always seem to have an league associated with them. It is unclear
+                    // if this is on purpose or not, but for now we allow it.
+                    val rosterLeagues = teamData.roster.leagues
+                    val isSupported = when (savedLeague) {
+                        null -> rosterLeagues.isEmpty()
+                        else -> savedLeague in rosterLeagues
+                    }
+                    if (version == GameVersion.BB2025 && !isSupported) {
+                        error("Team (${teamData.name}) is using a league not supported: $savedLeague is not in ${rosterLeagues.joinToString { it.description }}")
                     }
                     league = savedLeague
                 }
