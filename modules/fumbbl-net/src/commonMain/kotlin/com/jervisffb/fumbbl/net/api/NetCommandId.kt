@@ -117,7 +117,7 @@ enum class NetCommandId(override val id: String) : FumbblEnum {
     SERVER_ZAP_PLAYER("serverZapPlayer"),
     ;
 
-    fun fromCommandId(id: String) {
-        entries.firstOrNull { this.id == id } ?: throw IllegalArgumentException("Unrecognized command: $id")
+    fun fromCommandId(id: String): NetCommandId {
+        return entries.firstOrNull { this.id == id } ?: throw IllegalArgumentException("Unrecognized command: $id")
     }
 }

@@ -66,7 +66,7 @@ object SelectPassTypeDecorator : PitchActionDecorator<SelectPassType> {
             val action = PassTypeSelected(passType)
             acc.updateSquare(coordinates) {
                 it.copy(
-                    contextMenuOptions = it.contextMenuOptions.add(
+                    contextMenuOptions = it.contextMenuOptions.adding(
                         SimpleContextMenuOption(
                             title,
                             UiAction(action, GuardedAction(acc) { id -> actionProvider.userActionSelected(id, action) }),

@@ -46,7 +46,7 @@ object SelectDirectionDecorator: PitchActionDecorator<SelectDirection> {
                 if (target.isOutOfBounds(state.rules)) {
                     if (isEnabled) {
                         acc.updateSquare(descriptor.origin as PitchCoordinate) {
-                            it.copy(contextMenuOptions = it.contextMenuOptions.add(
+                            it.copy(contextMenuOptions = it.contextMenuOptions.adding(
                                 SimpleContextMenuOption(when (direction) {
                                     Direction.UP -> "Face Upper Sideline (Crowd)"
                                     Direction.DOWN -> "Face Lower Sideline (Crowd)"

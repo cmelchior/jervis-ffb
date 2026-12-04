@@ -28,7 +28,7 @@ object TeamSetupsAvailableStatusIndicator: PitchStatusIndicator {
     ) {
         val actions = createBadgeActions(acc)
         acc.updateGameStatus {
-            it.copy(badgeSubButtons = it.badgeSubButtons.addAll(actions))
+            it.copy(badgeSubButtons = it.badgeSubButtons.addingAll(actions))
         }
     }
 

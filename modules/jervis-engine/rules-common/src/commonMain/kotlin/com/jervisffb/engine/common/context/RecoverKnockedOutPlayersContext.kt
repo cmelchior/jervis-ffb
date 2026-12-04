@@ -16,7 +16,7 @@ data class RecoverKnockedOutPlayersContext(
 ): ProcedureContext {
     fun reset(playerHandled: Player): RecoverKnockedOutPlayersContext {
         return this.copy(
-            playersHandled = playersHandled.add(playerHandled),
+            playersHandled = playersHandled.adding(playerHandled),
             selectedPlayer = null,
             recoverRoll = null,
             modifiers = emptyList(),

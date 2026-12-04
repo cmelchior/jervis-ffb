@@ -76,7 +76,7 @@ object LaunchTeamMateAccuracyRoll: D6WithPlayerRerollProcedure() {
             return if (useStrongArm) {
                 compositeCommandOf(
                     ReportSkillUsed(context.thrower, SkillType.STRONG_ARM),
-                    UpdateContext(context.copy(qualityRollModifiers = context.qualityRollModifiers.add(QualityModifier.STRONG_ARM))),
+                    UpdateContext(context.copy(qualityRollModifiers = context.qualityRollModifiers.adding(QualityModifier.STRONG_ARM))),
                     GotoNode(RollDie)
                 )
             } else {

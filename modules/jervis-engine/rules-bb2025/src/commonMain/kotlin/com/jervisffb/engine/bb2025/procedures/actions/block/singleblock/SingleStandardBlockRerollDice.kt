@@ -88,7 +88,7 @@ object SingleStandardBlockRerollDice: Procedure(), ChanceObservationHandler {
                     observation?.let { raw ->
                         UpdateContext(
                             rerollContext.copy(
-                                chanceObservations = rerollContext.chanceObservations.add(raw),
+                                chanceObservations = rerollContext.chanceObservations.adding(raw),
                             ),
                         )
                     },

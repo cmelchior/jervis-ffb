@@ -38,7 +38,7 @@ object FireballRoll: D6WithTeamRerollProcedure() {
             val missingPlayers = context.potentialPlayers.dropLast(1).toPersistentList()
             return context.copy(
                 potentialPlayers = missingPlayers,
-                rolls = context.rolls.add(FireBallContext.Hit(player, D6DieRoll.create(d6), isHit))
+                rolls = context.rolls.adding(FireBallContext.Hit(player, D6DieRoll.create(d6), isHit))
             )
         }
     }
@@ -65,7 +65,7 @@ object FireballRoll: D6WithTeamRerollProcedure() {
                 )
             }
             return context.copy(
-                rolls = context.rolls.dropLast(1).toPersistentList().add(updatedRoll)
+                rolls = context.rolls.dropLast(1).toPersistentList().adding(updatedRoll)
             )
         }
     }

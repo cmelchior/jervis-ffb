@@ -177,7 +177,7 @@ object ArmourRoll: Procedure(), ChanceObservationHandler {
                 val updatedRerollContext = rerollContext.copy(
                     originalRoll = updatedRoll,
                     chanceRollIndex = chanceObservation?.index,
-                    chanceObservations = chanceObservation?.let(rerollContext.chanceObservations::add) ?: rerollContext.chanceObservations,
+                    chanceObservations = chanceObservation?.let(rerollContext.chanceObservations::adding) ?: rerollContext.chanceObservations,
                 )
 
                 compositeCommandOf(
@@ -232,7 +232,7 @@ object ArmourRoll: Procedure(), ChanceObservationHandler {
                     ReportDiceRoll(DiceRollType.ARMOUR, roll),
                     UpdateContext(updatedContext),
                     chanceObservation?.let { observation ->
-                        UpdateContext(reroll.copy(chanceObservations = reroll.chanceObservations.add(observation)))
+                        UpdateContext(reroll.copy(chanceObservations = reroll.chanceObservations.adding(observation)))
                     },
                     chanceObservation?.let(::AddChanceObservation),
                     GotoNode(ChooseToUseIronHardSkin)
@@ -347,7 +347,7 @@ object ArmourRoll: Procedure(), ChanceObservationHandler {
                 if (forceUseClaws) ReportSkillUsed(context.causedBy!!, SkillType.CLAWS) else null,
                 if (forceUseMightyBlow) ReportSkillUsed(context.causedBy!!, SkillType.MIGHTY_BLOW) else null,
                 UpdateContext(context.copy(
-                    armourModifiers = context.armourModifiers.addAll(modifiers),
+                    armourModifiers = context.armourModifiers.addingAll(modifiers),
                     useClawsOnArmourRoll = forceUseClaws || context.useClawsOnArmourRoll
                 )),
                 GotoNode(DecideOnModifierPath)
@@ -515,7 +515,7 @@ object ArmourRoll: Procedure(), ChanceObservationHandler {
                     SetSkillUsed(mbPlayer, mbSkill, true),
                     UpdateContext(
                         context.copy(
-                            armourModifiers = context.armourModifiers.add(MightyBlowArmourModifier(mbSkill.value as Int))
+                            armourModifiers = context.armourModifiers.adding(MightyBlowArmourModifier(mbSkill.value as Int))
                         )
                     ),
                     ExitProcedure()
@@ -579,7 +579,7 @@ object ArmourRoll: Procedure(), ChanceObservationHandler {
                 if (usedDirtyPlayer) {
                     val fouler = state.getContext<FoulContext>().fouler
                     val updatedContext = context.copy(
-                        armourModifiers = context.armourModifiers.add(ArmourModifier.DIRTY_PLAYER),
+                        armourModifiers = context.armourModifiers.adding(ArmourModifier.DIRTY_PLAYER),
                     )
                     add(UpdateContext(updatedContext))
                     add(SetSkillUsed(fouler, fouler.getSkill(SkillType.DIRTY_PLAYER), true))
@@ -728,7 +728,7 @@ object ArmourRoll: Procedure(), ChanceObservationHandler {
                     SetSkillUsed(thrownPlayer, skill, true),
                     UpdateContext(
                         context.copy(
-                            armourModifiers = context.armourModifiers.add(ArmourModifier.LETHAL_FLIGHT)
+                            armourModifiers = context.armourModifiers.adding(ArmourModifier.LETHAL_FLIGHT)
                         )
                     ),
                     ExitProcedure()
@@ -777,7 +777,7 @@ object ArmourRoll: Procedure(), ChanceObservationHandler {
                         ReportSkillUsed(player, SkillType.ARM_BAR),
                         SetSkillUsed(player, player.getSkill(SkillType.ARM_BAR), used = true),
                         UpdateContext(context.copy(
-                            armourModifiers = context.armourModifiers.add(ArmourModifier.ARM_BAR)
+                            armourModifiers = context.armourModifiers.adding(ArmourModifier.ARM_BAR)
                         )),
                         ExitProcedure()
                     )

@@ -141,7 +141,7 @@ object CancelDecorator : PitchActionDecorator<CancelWhenReady> {
             val coordinates = state.activePlayer?.coordinates ?: error("Missing active player")
             acc.updateSquare(coordinates) {
                 it.copy(
-                    contextMenuOptions = it.contextMenuOptions.add(
+                    contextMenuOptions = it.contextMenuOptions.adding(
                         SimpleContextMenuOption(
                             title,
                             UiAction(Cancel, GuardedAction(acc) { id -> actionProvider.userActionSelected(id, Cancel) }),

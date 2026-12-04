@@ -103,7 +103,7 @@ object ResolveEventsInPushChainStep: Procedure() {
                         resolveContext.copy(
                             currentPushChainIndex = nextIndex,
                             currentPushStep = nextPush,
-                            visitedSquares = resolveContext.visitedSquares.add(nextPush.to!!)
+                            visitedSquares = resolveContext.visitedSquares.adding(nextPush.to!!)
                         )
                     ),
                     GotoNode(ResolveBouncingBall)

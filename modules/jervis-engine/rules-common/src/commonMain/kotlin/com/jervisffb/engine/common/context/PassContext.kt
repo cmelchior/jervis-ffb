@@ -32,7 +32,7 @@ data class PassContext(
     val intercept: InterceptionContext? = null,
 ) : ProcedureContext {
     fun copyAndAdd(passingModifier: DiceModifier): PassContext = this.copy(
-        passingModifiers = passingModifiers.add(passingModifier)
+        passingModifiers = passingModifiers.adding(passingModifier)
     )
     val hasThrown: Boolean
         get() = (range != null)

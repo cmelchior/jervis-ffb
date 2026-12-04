@@ -122,7 +122,9 @@ class TourPlayRestApiTests {
             }
         }) { api ->
             val rules = StandardBB2025Rules()
+            @Suppress("RETURN_VALUE_NOT_USED")
             api.loadRoster(ROSTER_ID, rules).getOrThrow()
+            @Suppress("RETURN_VALUE_NOT_USED")
             api.loadRoster(ANOTHER_ROSTER_ID, rules).getOrThrow()
             assertEquals(3, requests)
         }
@@ -147,7 +149,9 @@ class TourPlayRestApiTests {
             }
         }) { api ->
             val rules = StandardBB2025Rules()
+            @Suppress("RETURN_VALUE_NOT_USED")
             api.loadRoster(ROSTER_ID, rules).getOrThrow()
+            @Suppress("RETURN_VALUE_NOT_USED")
             api.loadRoster(ANOTHER_ROSTER_ID, rules).getOrThrow()
             assertEquals(4, requests)
         }
@@ -170,6 +174,7 @@ class TourPlayRestApiTests {
                 }
             }
         }) { api ->
+            @Suppress("RETURN_VALUE_NOT_USED")
             api.loadRoster(ROSTER_ID, StandardBB2025Rules()).getOrThrow()
             assertEquals(3, requests)
         }

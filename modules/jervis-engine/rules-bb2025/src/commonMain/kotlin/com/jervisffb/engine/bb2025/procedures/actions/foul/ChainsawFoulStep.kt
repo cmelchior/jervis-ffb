@@ -89,7 +89,7 @@ object ChainsawFoulStep: Procedure() {
                 add(RemoveContext(context))
                 when (context.isSuccess) {
                     true -> addAll(
-                        UpdateContext(injuryContext.copy(armourModifiers = injuryContext.armourModifiers.add(ArmourModifier.CHAINSAW))),
+                        UpdateContext(injuryContext.copy(armourModifiers = injuryContext.armourModifiers.adding(ArmourModifier.CHAINSAW))),
                         ExitProcedure()
                     )
                     false -> add(GotoNode(ResolveAttackerKnockedDown))

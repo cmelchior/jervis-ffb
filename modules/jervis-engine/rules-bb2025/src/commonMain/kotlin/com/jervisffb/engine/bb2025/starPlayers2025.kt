@@ -1173,7 +1173,7 @@ val MORG_N_THORG_BB2025 = StarPlayerPosition(
     ),
     specialRules = emptyList(),
     keywords = listOf(PlayerKeyword.BIG_GUY, PlayerKeyword.OGRE),
-    playsFor = RegionalSpecialRule.entries.toPersistentList().remove(RegionalSpecialRule.SYLVANIAN_SPOTLIGHT),
+    playsFor = RegionalSpecialRule.entries.toPersistentList().removing(RegionalSpecialRule.SYLVANIAN_SPOTLIGHT),
     size = PlayerSize.BIG_GUY,
     icon = SpriteSheet.ini("${iconRootPath}/MorgNThorg.png", 1),
     portrait = SingleSprite.ini("${portraitRootPath}/MorgNThorg.png"),

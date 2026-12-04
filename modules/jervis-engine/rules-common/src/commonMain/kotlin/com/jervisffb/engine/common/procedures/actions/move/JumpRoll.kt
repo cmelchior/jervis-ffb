@@ -117,7 +117,7 @@ object JumpRoll : D6WithPlayerRerollProcedure() {
                 is PlayerSelected -> {
                     val player = action.getPlayer(state)
                     val skill = player.getSkill(SkillType.DIVING_TACKLE)
-                    val updatedModifiers = context.modifiers.add(JumpModifier.DIVING_TACKLE)
+                    val updatedModifiers = context.modifiers.adding(JumpModifier.DIVING_TACKLE)
                     val success = isSuccess(context, overrideModifiers = updatedModifiers)
                     compositeCommandOf(
                         ReportSkillUsed(player, skill),

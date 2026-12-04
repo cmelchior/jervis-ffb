@@ -296,7 +296,7 @@ object DodgeRoll: D6WithPlayerRerollProcedure() {
                 is PlayerSelected -> {
                     val player = action.getPlayer(state)
                     val skill = player.getSkill(SkillType.DIVING_TACKLE)
-                    val updatedModifiers = context.rollModifiers.add(DodgeRollModifier.DIVING_TACKLE)
+                    val updatedModifiers = context.rollModifiers.adding(DodgeRollModifier.DIVING_TACKLE)
                     compositeCommandOf(
                         ReportSkillUsed(player, skill),
                         UpdateContext(context.copy(
@@ -423,7 +423,7 @@ object DodgeRoll: D6WithPlayerRerollProcedure() {
                 is PlayerSelected -> {
                     val player = action.getPlayer(state)
                     val skill = player.getSkill(SkillType.DIVING_TACKLE)
-                    val updatedModifiers = context.rollModifiers.add(DodgeRollModifier.DIVING_TACKLE)
+                    val updatedModifiers = context.rollModifiers.adding(DodgeRollModifier.DIVING_TACKLE)
                     val success = isSuccess(context, overrideModifiers = updatedModifiers)
 
                     // If the player with Diving Tackle was holding the ball, it is knocked loose and will bounce.

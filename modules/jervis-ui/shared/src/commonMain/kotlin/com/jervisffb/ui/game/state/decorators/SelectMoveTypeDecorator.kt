@@ -88,7 +88,7 @@ object SelectMoveTypeDecorator: PitchActionDecorator<SelectMoveType> {
                 }
                 acc.updateSquare(activeLocation) {
                     it.copy(
-                        contextMenuOptions = it.contextMenuOptions.add(
+                        contextMenuOptions = it.contextMenuOptions.adding(
                             SimpleContextMenuOption(
                                 "Jump",
                                 moveTypeAction(actionProvider, acc, MoveType.JUMP),
@@ -106,7 +106,7 @@ object SelectMoveTypeDecorator: PitchActionDecorator<SelectMoveType> {
                 }
                 acc.updateSquare(activeLocation) {
                     it.copy(
-                        contextMenuOptions = it.contextMenuOptions.add(
+                        contextMenuOptions = it.contextMenuOptions.adding(
                             SimpleContextMenuOption(
                                 "Leap",
                                 moveTypeAction(actionProvider, acc, MoveType.LEAP),
@@ -124,7 +124,7 @@ object SelectMoveTypeDecorator: PitchActionDecorator<SelectMoveType> {
                 }
                 acc.updateSquare(activeLocation) {
                     it.copy(
-                        contextMenuOptions = it.contextMenuOptions.add(
+                        contextMenuOptions = it.contextMenuOptions.adding(
                             SimpleContextMenuOption(
                                 "Pogo",
                                 moveTypeAction(actionProvider, acc, MoveType.POGO),
@@ -184,7 +184,7 @@ object SelectMoveTypeDecorator: PitchActionDecorator<SelectMoveType> {
                             }),
                         )
                         it.copy(
-                            contextMenuOptions = it.contextMenuOptions.add(
+                            contextMenuOptions = it.contextMenuOptions.adding(
                                 ToggleContextMenuOption(
                                     useFumblerooski
                                 )  {
@@ -209,7 +209,7 @@ object SelectMoveTypeDecorator: PitchActionDecorator<SelectMoveType> {
                 // Add Standing Up Action to the context menu.
                 acc.updateSquare(activeLocation) {
                     it.copy(
-                        contextMenuOptions = it.contextMenuOptions.add(
+                        contextMenuOptions = it.contextMenuOptions.adding(
                             SimpleContextMenuOption(
                                 "Stand-Up",
                                 moveTypeAction(actionProvider, acc, MoveType.STAND_UP),

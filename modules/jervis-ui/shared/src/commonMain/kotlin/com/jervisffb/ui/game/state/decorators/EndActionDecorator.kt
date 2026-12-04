@@ -29,7 +29,7 @@ object EndActionDecorator: PitchActionDecorator<EndActionWhenReady> {
         state.activePlayer?.location?.let { location ->
             acc.updateSquare(location as PitchCoordinate) {
                 // Add action at the front so the button is placed at the bottom.
-                it.copy(contextMenuOptions = it.contextMenuOptions.add(0,
+                it.copy(contextMenuOptions = it.contextMenuOptions.addingAt(0,
                     SimpleContextMenuOption(
                         "End action",
                         UiAction(EndAction, GuardedAction(acc) { id -> actionProvider.userActionSelected(id, EndAction) }),

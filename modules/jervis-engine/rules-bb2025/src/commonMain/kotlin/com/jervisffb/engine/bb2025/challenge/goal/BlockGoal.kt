@@ -104,8 +104,8 @@ class BlockGoal(
                 when (context.potentialTargets.contains(defender.id)) {
                     true -> {
                         context.copy(
-                            potentialTargets = context.potentialTargets.remove(defender.id),
-                            blockedTargets = context.blockedTargets.add(defender.id),
+                            potentialTargets = context.potentialTargets.removing(defender.id),
+                            blockedTargets = context.blockedTargets.adding(defender.id),
                             remainingBlocks = context.remainingBlocks - 1,
                         )
                     }

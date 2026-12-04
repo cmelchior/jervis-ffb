@@ -294,7 +294,7 @@ object Charge : Procedure(), ChanceObservationHandler {
                     add(
                         UpdateContext(
                             chargeContext.copy(
-                                activatedPlayers = chargeContext.activatedPlayers.add(context.player)
+                                activatedPlayers = chargeContext.activatedPlayers.adding(context.player)
                             )
                         )
                     )
@@ -317,7 +317,7 @@ object Charge : Procedure(), ChanceObservationHandler {
             val chargeContext = state.getContext<ChargeContext>()
             return compositeCommandOf(
                 RemoveContext<ForegoActivationContext>(),
-                UpdateContext(chargeContext.copy(activatedPlayers = chargeContext.activatedPlayers.add(context.player))),
+                UpdateContext(chargeContext.copy(activatedPlayers = chargeContext.activatedPlayers.adding(context.player))),
                 GotoNode(SelectPlayerOrEndTurn),
             )
         }

@@ -94,7 +94,7 @@ object InjuryRoll: Procedure(), ChanceObservationHandler {
     override fun onEnterProcedure(state: Game, rules: Rules): Command? {
         val context = state.getContext<RiskingInjuryContext>()
         return when (context.player.isSkillAvailable(SkillType.STUNTY)) {
-            true -> UpdateContext(context.copy(injuryModifiers = context.injuryModifiers.add(InjuryModifier.STUNTY)))
+            true -> UpdateContext(context.copy(injuryModifiers = context.injuryModifiers.adding(InjuryModifier.STUNTY)))
             false -> null
         }
     }
@@ -193,7 +193,7 @@ object InjuryRoll: Procedure(), ChanceObservationHandler {
             val useMightyBlow = (action is Confirm)
             return if (useMightyBlow) {
                 val mbSkill = mbPlayer.getSkill(SkillType.MIGHTY_BLOW)
-                val updatedModifiers = context.injuryModifiers.add(MightyBlowInjuryModifier(mbSkill.value as Int))
+                val updatedModifiers = context.injuryModifiers.adding(MightyBlowInjuryModifier(mbSkill.value as Int))
                 val modifiersTotal = updatedModifiers.sum()
                 val newResult = rules.injuryTable.roll(context.injuryRoll[0], context.injuryRoll[1], modifiersTotal)
                 compositeCommandOf(
@@ -235,7 +235,7 @@ object InjuryRoll: Procedure(), ChanceObservationHandler {
             return buildCompositeCommand {
                 if (usedDirtyPlayer) {
                     val fouler = state.getContext<FoulContext>().fouler
-                    val updatedModifiers = context.injuryModifiers.add(InjuryModifier.DIRTY_PLAYER)
+                    val updatedModifiers = context.injuryModifiers.adding(InjuryModifier.DIRTY_PLAYER)
                     val updatedContext = context.copy(
                         injuryModifiers = updatedModifiers,
                         injuryResult = rules.injuryTable.roll(context.injuryRoll[0], context.injuryRoll[1], updatedModifiers.sum())
@@ -275,7 +275,7 @@ object InjuryRoll: Procedure(), ChanceObservationHandler {
             return buildCompositeCommand {
                 if (usedLethalFlight) {
                     val thrownPlayer = context.causedBy ?: INVALID_GAME_STATE("Missing causedBy: $context")
-                    val updatedModifiers = context.injuryModifiers.add(InjuryModifier.LETHAL_FLIGHT)
+                    val updatedModifiers = context.injuryModifiers.adding(InjuryModifier.LETHAL_FLIGHT)
                     val updatedContext = context.copy(
                         injuryModifiers = updatedModifiers,
                         injuryResult = rules.injuryTable.roll(context.injuryRoll[0], context.injuryRoll[1], updatedModifiers.sum())
@@ -321,7 +321,7 @@ object InjuryRoll: Procedure(), ChanceObservationHandler {
                 is PlayerSelected -> {
                     val context = state.getContext<RiskingInjuryContext>()
                     val player = action.getPlayer(state)
-                    val updatedModifiers = context.injuryModifiers.add(InjuryModifier.ARM_BAR)
+                    val updatedModifiers = context.injuryModifiers.adding(InjuryModifier.ARM_BAR)
                     compositeCommandOf(
                         ReportSkillUsed(player, SkillType.ARM_BAR),
                         SetSkillUsed(player, player.getSkill(SkillType.ARM_BAR), used = true),

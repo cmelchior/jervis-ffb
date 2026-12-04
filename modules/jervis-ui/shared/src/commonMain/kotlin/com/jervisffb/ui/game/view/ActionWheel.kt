@@ -392,6 +392,7 @@ private suspend fun animateRegion(
 
     // Make sure that all buttons are in the animation cache
     appearing.forEach {
+        @Suppress("RETURN_VALUE_NOT_USED_COERCION")
         animationsCache.getOrPut(it.id) {
             ItemAnimatable(
                 Animatable(it.defaultStartingAngle),

@@ -136,6 +136,7 @@ data class ActionRequest(
                         if (requestPool.id != responsePool.id) return false
                         if (requestPool.selectDice != responsePool.diceSelected.size) return false
                         responsePool.diceSelected.forEach { dice ->
+                            @Suppress("RETURN_VALUE_NOT_USED_COERCION")
                             requestPool.dice.find { it.id == dice.id && it.result == dice.result } ?: return false
                         }
                     }

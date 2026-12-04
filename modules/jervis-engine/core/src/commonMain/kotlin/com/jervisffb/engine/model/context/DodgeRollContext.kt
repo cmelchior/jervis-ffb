@@ -27,7 +27,7 @@ data class DodgeRollContext(
         get() = (roll?.result?.value ?: 0) + rollModifiers.sum()
     fun copyAndAddModifier(modifier: DiceModifier): DodgeRollContext {
         return this.copy(
-            rollModifiers = this.rollModifiers.add(modifier),
+            rollModifiers = this.rollModifiers.adding(modifier),
         )
     }
 }

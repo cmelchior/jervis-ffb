@@ -142,7 +142,7 @@ abstract class D6WithTeamRerollProcedure : Procedure(), ChanceObservationHandler
                         UpdateContext(
                             rerollContext.copy(
                                 chanceRollIndex = observation.index,
-                                chanceObservations = rerollContext.chanceObservations.add(observation),
+                                chanceObservations = rerollContext.chanceObservations.adding(observation),
                             ),
                         )
                     },
@@ -269,7 +269,7 @@ abstract class D6WithTeamRerollProcedure : Procedure(), ChanceObservationHandler
                     chanceObservation?.let { observation ->
                         UpdateContext(
                             rerollContext.copy(
-                                chanceObservations = rerollContext.chanceObservations.add(observation),
+                                chanceObservations = rerollContext.chanceObservations.adding(observation),
                             ),
                         )
                     },

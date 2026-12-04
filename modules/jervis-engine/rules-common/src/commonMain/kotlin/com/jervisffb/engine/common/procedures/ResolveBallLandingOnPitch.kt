@@ -148,7 +148,7 @@ object ResolveBallLandingOnPitch: Procedure() {
                     val divingCatchContext = state.getContext<DivingCatchContext>()
                     val players = action.getPlayers(state)
                     add(UpdateContext(divingCatchContext.copy(
-                        selectedPlayers = divingCatchContext.selectedPlayers.addAll(players)
+                        selectedPlayers = divingCatchContext.selectedPlayers.addingAll(players)
                     )),
                     )
                 }
@@ -183,7 +183,7 @@ object ResolveBallLandingOnPitch: Procedure() {
                     val players = action.getPlayers(state)
                     compositeCommandOf(
                         UpdateContext(context.copy(
-                            selectedPlayers = context.selectedPlayers.addAll(players)
+                            selectedPlayers = context.selectedPlayers.addingAll(players)
                         )),
                         GotoNode(ChooseDivingCatchPlayer)
                     )
@@ -242,7 +242,7 @@ object ResolveBallLandingOnPitch: Procedure() {
             return compositeCommandOf(
                 RemoveContext<CatchContext>(),
                 UpdateContext(divingContext.copy(
-                    selectedPlayers = divingContext.selectedPlayers.remove(divingContext.currentPlayer!!),
+                    selectedPlayers = divingContext.selectedPlayers.removing(divingContext.currentPlayer!!),
                     currentPlayer = null
                 )),
                 when (ball.state == BallState.CARRIED) {

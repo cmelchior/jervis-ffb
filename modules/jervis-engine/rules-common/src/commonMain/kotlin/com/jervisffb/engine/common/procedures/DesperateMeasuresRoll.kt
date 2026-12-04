@@ -77,7 +77,7 @@ object DesperateMeasuresRoll : Procedure(), ChanceObservationHandler {
                                     rollsRemaining = context.rollsRemaining - 1,
                                     result = result,
                                     resultApplied = false,
-                                    rolledEvents = context.rolledEvents.add(result)
+                                    rolledEvents = context.rolledEvents.adding(result)
                                 )
                             ),
                             AddSpecialPlayCard(context.team, result.createCard(context.team)),

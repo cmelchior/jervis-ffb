@@ -122,6 +122,7 @@ fun Player(
     if (transientData?.onHover != null) {
         playerModifier =
             playerModifier.onPointerEvent(eventType = PointerEventType.Enter) {
+                @Suppress("RETURN_VALUE_NOT_USED_COERCION")
                 transientData.onHover.invoke()
             }
     }
@@ -129,10 +130,12 @@ fun Player(
         playerModifier =
             playerModifier
                 .onPointerEvent(eventType = PointerEventType.Exit) {
+                    @Suppress("RETURN_VALUE_NOT_USED_COERCION")
                     transientData.onHoverExit.invoke()
                 }
                 .applyIf(player.location is PitchCoordinate) {
                     jervisPointerEvent(event = SquarePointerEventType.SecondaryClickSquare, player.location as PitchCoordinate) {
+                        @Suppress("RETURN_VALUE_NOT_USED_COERCION")
                         transientData.onHoverExit.invoke()
                     }
                 }

@@ -64,7 +64,7 @@ object StandingUpRoll : D6WithPlayerRerollProcedure() {
                 if (useSkill) {
                     addAll(
                         ReportSkillUsed(context.player, SkillType.TIMMMBER),
-                        UpdateContext(context.copy(modifiers = context.modifiers.add(HelpingHandsModifier(openPlayers))))
+                        UpdateContext(context.copy(modifiers = context.modifiers.adding(HelpingHandsModifier(openPlayers))))
                     )
                 }
                 add(GotoNode(RollDie))

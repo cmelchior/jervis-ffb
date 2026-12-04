@@ -63,7 +63,7 @@ object TeamRerollStatusIndicator: PitchStatusIndicator {
         )
 
         return teamInfo.copy(
-            rerolls = teamInfo.rerolls.addAll(reorderedRerolls)
+            rerolls = teamInfo.rerolls.addingAll(reorderedRerolls)
         )
     }
 }
