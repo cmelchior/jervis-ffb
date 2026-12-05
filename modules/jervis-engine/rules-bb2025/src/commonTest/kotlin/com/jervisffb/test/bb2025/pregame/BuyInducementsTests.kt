@@ -6,6 +6,7 @@ import com.jervisffb.engine.actions.SelectInducements
 import com.jervisffb.engine.bb2025.inducements.InducementType2025
 import com.jervisffb.engine.bb2025.procedures.TeamTurn
 import com.jervisffb.engine.bb2025.procedures.rerolls.ExtraTeamTrainingReroll
+import com.jervisffb.engine.common.actions.createRandomAction
 import com.jervisffb.engine.common.inducements.InducementSelectionCommon
 import com.jervisffb.engine.common.inducements.InducementTypeCommon
 import com.jervisffb.engine.common.procedures.DetermineKickingTeamStep
@@ -16,11 +17,14 @@ import com.jervisffb.test.defaultFanFactor
 import com.jervisffb.test.defaultJourneyMen
 import com.jervisffb.test.defaultWeather
 import com.jervisffb.test.ext.rollForward
+import kotlin.random.Random
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class BuyInducementsTests: JervisGameBB2025Test() {
 
@@ -164,6 +168,19 @@ class BuyInducementsTests: JervisGameBB2025Test() {
                 )
             )
         }
+    }
+
+    @Test
+    fun randomInducementPurchasesSkipDisabledAndIneligibleOptions() {
+        homeTeam.currentTeamValue = 4_000_000
+        awayTeam.specialRules.clear()
+        rollForwardToInducements()
+        controller.rollForward(Cancel)
+        val request = controller.getAvailableActions()
+        assertEquals(3_000_000, request.get<SelectInducements>().pettyCash)
+
+        val action = assertIs<InducementsSelected>(createRandomAction(controller, Random(0)))
+        assertTrue(request.isValid(action), "Generated an invalid action: $action")
     }
 
     @Test

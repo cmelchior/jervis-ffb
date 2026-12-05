@@ -89,20 +89,23 @@ private fun createCommonRandomInducements(random: Random, team: Team, availableG
         val nextType = availableTypes.random(random)
         availableTypes.remove(nextType)
         val inducement = settings[nextType] ?: continue
+        if (!inducement.enabled || inducement.max <= 0) continue
         when (inducement) {
             is BiasedRefereesInducementGroup -> { /* Do nothing for now */ }
             is InfamousCoachingStaffsInducementGroup -> { /* Do nothing for now */ }
             is StarPlayersInducementGroup -> { /* Do nothing for now */ }
             is WizardsInducementGroup -> { /* Do nothing for now */ }
             is SimpleInducement -> {
-                val price = inducement.getPrice(team)
-                val count = random.nextInt(1, inducement.max + 1)
-                if (usedGold + (price * count) > availableGold) {
+                val count = random.nextInt(inducement.max) + 1
+                val selection = InducementSelectionCommon.Simple(inducement.type, count)
+                if (!selection.isAvailableToTeam(team)) continue
+                val price = selection.getPrice(team)
+                if (price > availableGold - usedGold) {
                     done = true
                 } else {
-                    selectedInducements.add(InducementSelectionCommon.Simple(inducement.type, count))
+                    selectedInducements.add(selection)
+                    usedGold += price
                 }
-                usedGold += (price * count)
             }
             is StandardMercenaryInducement -> { /* Do nothing for now */ }
             is BiasedRefereeInducement,
