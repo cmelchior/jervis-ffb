@@ -231,6 +231,26 @@ val value = (oneValue == anotherValue)
 val value = (oneValue != anotherValue)
 ```
 
+### Use named concepts in tests, not booleans
+
+When writing engine tests, it is important that is easy to see what is happening
+when rolling forward events. To do this, we use named functions, especially
+for Cancel/Confirm parameters.
+
+```kotlin
+// Do not
+controller.rollForward(
+    Cancel
+)
+
+// Do
+controller.rollForward(
+    useApothecary(false)
+)
+```
+
+If a helper doesn't exist in `helperCommands.kt`, it is fine to add it.
+
 ## Conventions
 
 - Avoid platform-specific code unless absolutely necessary. If needed, all 
