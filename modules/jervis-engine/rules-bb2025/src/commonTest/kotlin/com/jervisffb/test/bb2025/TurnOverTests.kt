@@ -320,6 +320,28 @@ class TurnOverTests: JervisGameBB2025Test() {
     }
 
     @Test
+    fun fumblesPassOnModifiedZero_landsOnGround() {
+        controller.rollForward(
+            *activatePlayer("A10", PlayerStandardActionType.PASS),
+            *moveTo(17, 7),
+            *pickup(4.d6),
+            SmartMoveTo(14, 5),
+            PassTypeSelected(PassType.STANDARD),
+            PitchSquareSelected(14, 13),
+            *throwBall(2.d6), // Long Pass (-2) gives a modified 0.
+        )
+        assertEquals(PassingType.FUMBLED, state.getContext<PassContext>().passingResult)
+        assertEquals(TurnOver.STANDARD, state.turnOver)
+        controller.rollForward(
+            8.d8, // Bounce
+        )
+        assertEquals(BallState.ON_GROUND, state.singleBall().state)
+        state.singleBall().assertCoordinates(15, 6)
+        assertNull(state.activePlayer)
+        assertEquals(homeTeam, state.activeTeam)
+    }
+
+    @Test
     fun failedToCatchPass_ground() {
         controller.rollForward(
             *activatePlayer("A10", PlayerStandardActionType.PASS),

@@ -43,20 +43,10 @@ import com.jervisffb.engine.utils.sum
 import kotlinx.collections.immutable.toPersistentList
 
 /**
- * Implement the Accuracy Roll for Pass actions as described on page 71 in the
- * BB2025 rulebook.
+ * Resolves the Accuracy Roll for Pass Actions.
  *
  * The result is stored in [PassContext] and it is up to the caller to determine
  * what to do with the result.
- *
- * Designer's Commentary:
- * Rules as written, make PA 1+ worthless, which is probably not intended.
- * They recommend the following interpretation
- *
- * If the Passing Ability Test is a 1 or lower after modifiers, or a natural 1,
- * the Pass is Fumbled. PA1+ players pass the test on a modified 1.
- *
- * FUMBBL has adopted a similar interpretation, so Jervis does the same.
  *
  * Developer's Commentary:
  * RAW rules would allow you to change your mind about applying the modifier
@@ -64,6 +54,9 @@ import kotlinx.collections.immutable.toPersistentList
  * relevant (outside misclicking).
  *
  * So for this roll, we only ask once after rolling the first die.
+ *
+ * See page 71 in the BB2025 rulebook.
+ * See November 2026 erratum for Fumbled Pass.
  */
 object PassAccuracyRoll: D6WithPlayerRerollProcedure() {
     override val rollType: DiceRollType = DiceRollType.ACCURACY
@@ -252,20 +245,18 @@ object PassAccuracyRoll: D6WithPlayerRerollProcedure() {
 
     private fun updatePassContextWithResult(context: PassContext): PassContext {
         val d6 = context.passingRoll!!.result
-        val passingStat = context.thrower.passing ?: Int.MAX_VALUE
-        val modifierTotal = context.passingModifiers.sum()
-        val isUsingHailMary = (context.type == PassType.HAIL_MARY_PASS)
+        val passingStat = context.thrower.passing
+        val modifiedRoll = d6.value + context.passingModifiers.sum()
+        val successfulTestResult = when (context.type) {
+            PassType.HAIL_MARY_PASS -> PassingType.INACCURATE
+            else -> PassingType.ACCURATE
+        }
         val result = when {
-            // The value can be modified below 1. Players with PA 1+ will fumble
-            // on a modified 0 and below.
-            context.thrower.passing == null -> PassingType.FUMBLED
-            d6.value == 6 -> if (isUsingHailMary) PassingType.INACCURATE else PassingType.ACCURATE
-            d6.value == 1 && passingStat != 1 -> PassingType.FUMBLED
-            d6.value + modifierTotal <= 1 && passingStat > 1 -> PassingType.FUMBLED
-            d6.value + modifierTotal <= 0 && passingStat == 1 -> PassingType.FUMBLED
-            d6.value + modifierTotal >= passingStat -> if (isUsingHailMary) PassingType.INACCURATE else PassingType.ACCURATE
-            d6.value + modifierTotal < passingStat -> PassingType.INACCURATE
-            else -> INVALID_GAME_STATE("Unsupported result: ${d6.value}, target: $passingStat, modifierTotal: $modifierTotal")
+            passingStat == null || d6.value == 1 -> PassingType.FUMBLED
+            d6.value == 6 -> successfulTestResult
+            modifiedRoll < 1 -> PassingType.FUMBLED
+            modifiedRoll >= passingStat -> successfulTestResult
+            else -> PassingType.INACCURATE
         }
         return context.copy(
             passingResult = result

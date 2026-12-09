@@ -569,40 +569,25 @@ Jervis.
     for the purposes of the outcome.
 
 
-## Page 71 - Test for Accuracy
-Rules as written make PA 1+ identical to PA 2+, which is probably not intended.
-
-Both NAF and FUMBBL have adopted the interpretation instead:
-
-If the Passing Ability Test is a 1 or lower after modifiers, or a natural 1,
-the Pass is Fumbled. PA1+ players pass the test on a modified 1.
-
-So Jervis has done the same.
-
-!!! naf "NAF"
-
-    If the Passing Ability Test is a 1 or lower after modifiers, or a natural 1, 
-    the Pass is Fumbled. PA1+ players pass the test on a modified 1.
-
-!!! fumbbl "FUMBBL"
-
-    This is clearly game-breaking, and FUMBBL will ignore the limits on the modifiers. Rolls
-    can be modified outside the 1-6 range.
-    
-    Modified pass rolls of 1 or lower will be fumbles unless the player has PA1+ in which
-    case a modified 0 or lower will be a fumble
-
-
 ## Page 71 - Fumbled Pass
-The BB2025 rulebook does not specify what happens if you try to pass with a
-PA stat of "-". In BB2020, this was defined as you would always fumble the ball
+Jervis follows the November 2026 errata, i.e. any roll of 1 or a resulting value
+being one or less is a fumble. If you roll a 2 through 5 and modifiers bring the
+result to 1, the Passing Ability Test succeeds with PA 1+. With PA 2+ or worse, 
+the pass is Inaccurate and the ball Scatters from the target square. A natural 6
+still succeeds on the test.
 
-Since BB2025 lacks any guidance on this, Jervis uses the BB2020 rule.
+!!! bloodbowl "Designer's Commentary November 2026"
+
+    Page 71 sets the fumble threshold at "less than 1 after modifiers".
+    A natural 1 fumbles at any PA. On a Fumbled Pass, the ball Bounces
+    from the thrower's square and a Turnover occurs.
+
+For players with PA "-", Jervis uses the BB2020 rule and treats every pass
+as a fumble.
 
 !!! bloodbowl "2020 Rules"
-    
-    Page 29 says "However, if the player has a PA of '-', or if the roll is a 
-    natural 1, the test is 'Fumbled'."
+
+    Page 29 says a player with PA "-" automatically fumbles the test.
 
 ## Page 73 - Throw-ins
 Bouncing Balls (page 34 in the BB2025 rulebook says that: "...When the ball 

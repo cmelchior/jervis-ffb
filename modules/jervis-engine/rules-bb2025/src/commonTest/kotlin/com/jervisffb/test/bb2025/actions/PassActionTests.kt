@@ -348,6 +348,67 @@ class PassActionTests: JervisGameBB2025Test() {
     }
 
     @Test
+    fun modifiedOneIsAccurateWithPA1() {
+        awayTeam["A10".playerId].passing = 1
+        controller.rollForward(
+            *activatePlayer("A10", PlayerStandardActionType.PASS),
+            *moveTo(17, 7),
+            *pickup(4.d6),
+            SmartMoveTo(14, 5),
+            PassTypeSelected(PassType.STANDARD),
+            PitchSquareSelected(14, 1),
+            *throwBall(2.d6), // Short Pass (-1) gives a modified 1.
+        )
+        val context = state.getContext<PassContext>()
+        assertEquals(Range.SHORT_PASS, context.range)
+        assertEquals(PassingType.ACCURATE, context.passingResult)
+        controller.rollForward(*catch(6.d6))
+        assertTrue(awayTeam["A6".playerId].hasBall())
+    }
+
+    @Test
+    fun modifiedOneIsInaccurateWhenBelowPassingAbility() {
+        controller.rollForward(
+            *activatePlayer("A10", PlayerStandardActionType.PASS),
+            *moveTo(17, 7),
+            *pickup(4.d6),
+            SmartMoveTo(14, 5),
+            PassTypeSelected(PassType.STANDARD),
+            PitchSquareSelected(14, 1),
+            *throwBall(2.d6), // Short Pass (-1) gives a modified 1.
+        )
+        val context = state.getContext<PassContext>()
+        assertEquals(Range.SHORT_PASS, context.range)
+        assertEquals(PassingType.INACCURATE, context.passingResult)
+        controller.rollForward(
+            DiceRollResults(2.d8, 8.d8, 4.d8), // Scatter
+            *catch(4.d6),
+        )
+        assertTrue(awayTeam["A6".playerId].hasBall())
+        assertEquals(awayTeam, state.activeTeam)
+    }
+
+    @Test
+    fun naturalOneFumblesWithPA1() {
+        awayTeam["A10".playerId].passing = 1
+        controller.rollForward(
+            *activatePlayer("A10", PlayerStandardActionType.PASS),
+            *moveTo(17, 7),
+            *pickup(4.d6),
+            SmartMoveTo(14, 5),
+            PassTypeSelected(PassType.STANDARD),
+            PitchSquareSelected(14, 2), // Quick Pass with no modifiers.
+            *throwBall(1.d6),
+        )
+        assertEquals(PassingType.FUMBLED, state.getContext<PassContext>().passingResult)
+        controller.rollForward(
+            8.d8, // Bounce
+        )
+        assertEquals(BallState.ON_GROUND, state.singleBall().state)
+        state.singleBall().assertCoordinates(15, 6)
+    }
+
+    @Test
     fun opponentMustSelectOneToIntercept() {
         controller.rollForward(
             *activatePlayer("A10", PlayerStandardActionType.PASS),
