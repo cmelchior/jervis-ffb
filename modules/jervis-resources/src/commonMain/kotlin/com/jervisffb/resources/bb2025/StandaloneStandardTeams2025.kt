@@ -276,19 +276,19 @@ object StandaloneStandardTeams2025 {
                 name = "FUMBBL Starter #1"
                 addPlayer("Br1".playerId, "Sir Roland", 1.playerNo, BRETONNIAN_GRAIL_KNIGHT)
                 addPlayer("Br2".playerId, "Sir Percival", 2.playerNo, BRETONNIAN_GRAIL_KNIGHT)
-                addPlayer("Br3".playerId, "Alaric", 3.playerNo, BRETONNIAN_BRETONNIAN_SQUIRE)
-                addPlayer("Br4".playerId, "Bastien", 4.playerNo, BRETONNIAN_BRETONNIAN_SQUIRE)
-                addPlayer("Br5".playerId, "Gawain", 5.playerNo, BRETONNIAN_BRETONNIAN_SQUIRE)
-                addPlayer("Br6".playerId, "Hector", 6.playerNo, BRETONNIAN_BRETONNIAN_SQUIRE)
-                addPlayer("Br7".playerId, "Jean", 7.playerNo, BRETONNIAN_BRETONNIAN_SQUIRE)
-                addPlayer("Br8".playerId, "Luc", 8.playerNo, BRETONNIAN_BRETONNIAN_SQUIRE)
-                addPlayer("Br9".playerId, "Olivier", 9.playerNo, BRETONNIAN_BRETONNIAN_SQUIRE)
-                addPlayer("Br10".playerId, "Remy", 10.playerNo, BRETONNIAN_BRETONNIAN_SQUIRE)
-                addPlayer("Br11".playerId, "Thibault", 11.playerNo, BRETONNIAN_BRETONNIAN_SQUIRE)
-                rerolls = 2
-                apothecaries = 0
+                addPlayer("Br3".playerId, "Sir Tristan", 3.playerNo, BRETONNIAN_KNIGHT_CATCHER)
+                addPlayer("Br4".playerId, "Sir Roland", 4.playerNo, BRETONNIAN_KNIGHT_CATCHER)
+                addPlayer("Br5".playerId, "Sir Arthur", 5.playerNo, BRETONNIAN_KNIGHT_THROWER)
+                addPlayer("Br6".playerId, "Alaric", 6.playerNo, BRETONNIAN_SQUIRE)
+                addPlayer("Br7".playerId, "Bastien", 7.playerNo, BRETONNIAN_SQUIRE)
+                addPlayer("Br8".playerId, "Gawain", 8.playerNo, BRETONNIAN_SQUIRE)
+                addPlayer("Br9".playerId, "Hector", 9.playerNo, BRETONNIAN_SQUIRE)
+                addPlayer("Br10".playerId, "Jean", 10.playerNo, BRETONNIAN_SQUIRE)
+                addPlayer("Br11".playerId, "Luc", 11.playerNo, BRETONNIAN_SQUIRE)
+                rerolls = 3
+                apothecaries = 1
                 dedicatedFans = 2
-                teamValue = 760_000
+                teamValue = 990_000
             }
             history = null
         },

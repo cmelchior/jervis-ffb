@@ -5,7 +5,6 @@ import com.jervisffb.engine.model.PlayerSize
 import com.jervisffb.engine.model.PositionId
 import com.jervisffb.engine.model.RosterId
 import com.jervisffb.engine.rules.common.roster.RegionalSpecialRule
-import com.jervisffb.engine.rules.common.roster.RegionalSpecialRule.OLD_WORLD_CLASSIC
 import com.jervisffb.engine.rules.common.roster.Roster
 import com.jervisffb.engine.rules.common.roster.RosterPosition
 import com.jervisffb.engine.rules.common.skills.SkillCategory.AGILITY
@@ -15,6 +14,7 @@ import com.jervisffb.engine.rules.common.skills.SkillCategory.STRENGTH
 import com.jervisffb.engine.rules.common.skills.SkillType.BLOCK
 import com.jervisffb.engine.rules.common.skills.SkillType.CATCH
 import com.jervisffb.engine.rules.common.skills.SkillType.DAUNTLESS
+import com.jervisffb.engine.rules.common.skills.SkillType.HIT_AND_RUN
 import com.jervisffb.engine.rules.common.skills.SkillType.NERVES_OF_STEEL
 import com.jervisffb.engine.rules.common.skills.SkillType.PASS
 import com.jervisffb.engine.rules.common.skills.SkillType.STEADY_FOOTING
@@ -26,7 +26,7 @@ import com.jervisffb.resources.iconRootPath
 import com.jervisffb.resources.portraitRootPath
 import kotlinx.serialization.Serializable
 
-val BRETONNIAN_BRETONNIAN_SQUIRE = RosterPosition(
+val BRETONNIAN_SQUIRE = RosterPosition(
     PositionId("bretonnian-bretonnian-squire"),
     16,
     "Bretonnian Squires",
@@ -44,15 +44,15 @@ val BRETONNIAN_BRETONNIAN_SQUIRE = RosterPosition(
     SingleSprite.ini("${portraitRootPath}/bretonnian_linemen.png")
 )
 
-val BRETONNIAN_BRETONNIAN_KNIGHT_CATCHER = RosterPosition(
+val BRETONNIAN_KNIGHT_CATCHER = RosterPosition(
     PositionId("bretonnian-bretonnian-knight-catcher"),
     2,
     "Bretonnian Knight Catchers",
     "Bretonnian Knight Catcher",
     "C",
-    85000,
+    90000,
     7, 3, 3, 4, 9,
-    listOf(CATCH.id(), DAUNTLESS.id(), NERVES_OF_STEEL.id()),
+    listOf(CATCH.id(), DAUNTLESS.id(), HIT_AND_RUN.id(), NERVES_OF_STEEL.id()),
     listOf(GENERAL, AGILITY),
     listOf(STRENGTH),
     emptyList(),
@@ -62,7 +62,7 @@ val BRETONNIAN_BRETONNIAN_KNIGHT_CATCHER = RosterPosition(
     SingleSprite.ini("${portraitRootPath}/bretonnian_yeomen.png")
 )
 
-val BRETONNIAN_BRETONNIAN_KNIGHT_THROWER = RosterPosition(
+val BRETONNIAN_KNIGHT_THROWER = RosterPosition(
     PositionId("bretonnian-bretonnian-knight-thrower"),
     2,
     "Bretonnian Knight Throwers",
@@ -86,8 +86,8 @@ val BRETONNIAN_GRAIL_KNIGHT = RosterPosition(
     "Grail Knights",
     "Grail Knight",
     "G",
-    95000,
-    7, 3, 3, 4, 10,
+    100000,
+    7, 4, 3, 4, 10,
     listOf(BLOCK.id(), DAUNTLESS.id(), STEADY_FOOTING.id()),
     listOf(GENERAL, STRENGTH),
     listOf(AGILITY),
@@ -106,7 +106,7 @@ val BRETONNIAN_TEAM_BB2025 = Roster(
     numberOfRerolls = 8,
     rerollCost = 60000,
     allowApothecary = true,
-    positions = listOf(BRETONNIAN_BRETONNIAN_SQUIRE, BRETONNIAN_BRETONNIAN_KNIGHT_CATCHER, BRETONNIAN_BRETONNIAN_KNIGHT_THROWER, BRETONNIAN_GRAIL_KNIGHT),
+    positions = listOf(BRETONNIAN_SQUIRE, BRETONNIAN_KNIGHT_CATCHER, BRETONNIAN_KNIGHT_THROWER, BRETONNIAN_GRAIL_KNIGHT),
     leagues = listOf(RegionalSpecialRule.OLD_WORLD_CLASSIC),
     specialRules = listOf(),
     logo = RosterLogo(

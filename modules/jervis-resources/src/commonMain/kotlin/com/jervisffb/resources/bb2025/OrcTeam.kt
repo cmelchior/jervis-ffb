@@ -116,8 +116,8 @@ val BIG_UN_BLOCKERS =
             TAUNT.id(),
             UNSTEADY.id()
         ),
-        listOf(GENERAL, STRENGTH),
-        listOf(AGILITY, DEVIOUS),
+        listOf(STRENGTH),
+        listOf(AGILITY, DEVIOUS, GENERAL),
         emptyList(),
         listOf(PlayerKeyword.ORC, PlayerKeyword.BLOCKER),
         PlayerSize.STANDARD,

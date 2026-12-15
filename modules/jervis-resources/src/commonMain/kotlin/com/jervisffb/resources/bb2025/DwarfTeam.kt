@@ -143,7 +143,7 @@ val DEATHROLLER =
         "Deathroller",
         "Deathroller",
         "D",
-        170_000,
+        120_000,
         5, 7, 5, null, 11,
         listOf(
             BREAK_TACKLE.id(),
