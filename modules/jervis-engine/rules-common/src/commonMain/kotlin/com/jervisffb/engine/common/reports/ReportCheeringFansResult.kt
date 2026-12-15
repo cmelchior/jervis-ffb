@@ -14,12 +14,12 @@ class ReportCheeringFansResult(
 ) : LogEntry() {
     override val category: LogCategory = LogCategory.GAME_PROGRESS
     override val message: String = buildString {
-        val kickingDieRoll = context.kickingTeamRoll?.value ?: 0
+        val kickingDieRoll = context.kickingTeamRoll!!.value
         val kickingModifiers = context.kickingTeamModifiers.sum()
-        val receivingDieRoll = context.receivingTeamRoll?.value ?: 0
-        val receivingModifiers = context.kickingTeamModifiers.sum()
-        val kickingResult = kickingDieRoll + context.kickingTeamModifiers.sum()
-        val receivingResult = receivingDieRoll + context.receivingTeamModifiers.sum()
+        val receivingDieRoll = context.receivingTeamRoll!!.value
+        val receivingModifiers = context.receivingTeamModifiers.sum()
+        val kickingResult = context.kickingTotal
+        val receivingResult = context.receivingTotal
         appendLine("Cheering Fans: ${kickingTeam.name} [$kickingDieRoll + $kickingModifiers = $kickingResult] vs. ${receivingTeam.name} [$receivingDieRoll + $receivingModifiers = $receivingResult]")
         when (kickingTeam.game.rules.baseVersion) {
             GameVersion.BB2020 -> {
@@ -32,7 +32,7 @@ class ReportCheeringFansResult(
             GameVersion.BB2025 -> {
                 when {
                     kickingResult > receivingResult -> append("${kickingTeam.name} wins and gets an extra Offensive Assist on the first Block in their next turn")
-                    receivingResult > kickingResult -> append("${receivingTeam.name} wins gets an extra Offensive Assist on the first Block in their next turn")
+                    receivingResult > kickingResult -> append("${receivingTeam.name} wins and gets an extra Offensive Assist on the first Block in their next turn")
                     else -> append("It is a stand-off. Both team gets an extra Offensive Assist on their next turn")
                 }
             }

@@ -1,6 +1,7 @@
 package com.jervisffb.test.bb2025
 
 import com.jervisffb.engine.bb2025.StandardBB2025Rules
+import com.jervisffb.engine.ext.d6
 import com.jervisffb.engine.model.locations.PitchCoordinate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,6 +9,13 @@ import kotlin.test.assertEquals
 class RulesTests {
 
     val rules = StandardBB2025Rules()
+
+    @Test
+    fun modifiedD6HasAnUpperLimitOfSix() {
+        assertEquals(6, rules.modifyD6(5.d6, 2))
+        assertEquals(5, rules.modifyD6(6.d6, -1))
+        assertEquals(-2, rules.modifyD6(2.d6, -4))
+    }
 
     @Test
     fun getSurroundingCoordinates_topLeftCorner_insidePitch() {

@@ -97,6 +97,8 @@ object BrilliantCoaching : Procedure(), ChanceObservationHandler {
     object ResolveBrilliantCoaching : ComputationNode() {
         override fun apply(state: Game, rules: Rules): Command {
             val context = state.getContext<BrilliantCoachingContext>()
+            // Brilliant Coaching compares the full team totals, and are not capped by the
+            // dice modifier rules on page 33 in the BB2025 rulebook.
             val kickingResult = context.kickingTeamRoll.value + state.kickingTeam.assistantCoaches + context.kickingTeamModifiers.sum()
             val receivingResult = context.receivingTeamRoll!!.value + state.receivingTeam.assistantCoaches + context.receivingTeamModifiers.sum()
             return compositeCommandOf(
@@ -115,12 +117,9 @@ object BrilliantCoaching : Procedure(), ChanceObservationHandler {
                 ReportBrilliantCoachingResult(
                     state.kickingTeam,
                     state.receivingTeam,
-                    context.kickingTeamRoll,
-                    state.kickingTeam.assistantCoaches,
-                    state.kickingTeam.brilliantCoachingModifiers,
-                    context.receivingTeamRoll,
-                    state.receivingTeam.assistantCoaches,
-                    state.receivingTeam.brilliantCoachingModifiers
+                    context,
+                    kickingResult,
+                    receivingResult,
                 ),
                 ExitProcedure(),
             )

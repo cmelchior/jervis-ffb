@@ -209,7 +209,7 @@ class DauntlessTests: JervisGameBB2025Test() {
         controller.rollForward(
             *activatePlayer("A1", PlayerStandardActionType.BLOCK),
             PlayerSelected(defender),
-            *dauntlessRoll(5.d6), // Ignoring temp modifiers, the diff is 4
+            *dauntlessRoll(5.d6), // 5 + 2 beats the defender's base Strength of 6
         )
         assertEquals(8, attacker.strength)
         assertEquals(4, defender.strength)
@@ -222,5 +222,25 @@ class DauntlessTests: JervisGameBB2025Test() {
         )
         assertNull(state.activePlayer)
         assertEquals(4, attacker.strength)
+    }
+
+    @Test
+    fun strengthPlusRollCanBeatStrengthSeven() {
+        val attacker = state.getPlayerById("A1".playerId)
+        attacker.apply {
+            strength = 3
+            baseStrength = 3
+            addSkill(SkillType.DAUNTLESS)
+        }
+        val defender = state.getPlayerById("H1".playerId)
+        defender.strength = 7
+        defender.baseStrength = 7
+        controller.rollForward(
+            *activatePlayer("A1", PlayerStandardActionType.BLOCK),
+            PlayerSelected(defender),
+            *dauntlessRoll(5.d6),
+        )
+        assertEquals(4, attacker.strengthModifiers.single().modifier)
+        assertEquals(7, attacker.strength)
     }
 }

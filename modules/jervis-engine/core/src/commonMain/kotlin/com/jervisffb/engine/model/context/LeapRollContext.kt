@@ -5,7 +5,6 @@ import com.jervisffb.engine.model.locations.PitchCoordinate
 import com.jervisffb.engine.model.modifiers.DiceModifier
 import com.jervisffb.engine.rules.common.procedures.D6DieRoll
 import com.jervisffb.engine.utils.formatDiceRoll
-import com.jervisffb.engine.utils.sum
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -16,7 +15,5 @@ data class LeapRollContext(
     val roll: D6DieRoll? = null,
     val isSuccess: Boolean = false
 ): ProcedureContext {
-    val modifiedResult: Int
-        get() = (roll?.result?.value ?: 0) + modifiers.sum()
     fun toLogString(): String = formatDiceRoll(roll!!, modifiers)
 }

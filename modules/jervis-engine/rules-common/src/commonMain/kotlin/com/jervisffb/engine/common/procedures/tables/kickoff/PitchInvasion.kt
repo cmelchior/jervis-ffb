@@ -63,6 +63,7 @@ object PitchInvasion : Procedure(), ChanceObservationHandler {
         override fun applyAction(action: GameAction, state: Game, rules: Rules): Command {
             return castDiceRoll<D6Result>(action) { d6 ->
                 val fanFactor = state.kickingTeam.fanFactor
+                val result = rules.modifyD6(d6, fanFactor)
                 val chanceObservation = createFinalAtLeastObservation(
                     state = state,
                     team = state.kickingTeam,
@@ -72,8 +73,8 @@ object PitchInvasion : Procedure(), ChanceObservationHandler {
                 compositeCommandOf(
                     ReportDiceRoll(DiceRollType.PITCH_INVASION_FAN_FACTOR, d6),
                     chanceObservation?.let(::AddChanceObservation),
-                    AddContext(PitchInvasionContext(kickingRoll = d6, kickingResult = d6.value + fanFactor)),
-                    ReportPitchInvasionRoll(state.kickingTeam, d6, fanFactor),
+                    AddContext(PitchInvasionContext(kickingRoll = d6, kickingResult = result)),
+                    ReportPitchInvasionRoll(state.kickingTeam, d6, fanFactor, result),
                     GotoNode(RollForReceivingTeamFans),
                 )
             }
@@ -87,7 +88,7 @@ object PitchInvasion : Procedure(), ChanceObservationHandler {
             return castDiceRoll<D6Result>(action) { d6 ->
                 val context = state.getContext<PitchInvasionContext>()
                 val fanFactor = state.receivingTeam.fanFactor
-                val result = d6.value + fanFactor
+                val result = rules.modifyD6(d6, fanFactor)
                 val chanceObservation = createFinalAtLeastObservation(
                     state = state,
                     team = state.receivingTeam,
@@ -105,7 +106,7 @@ object PitchInvasion : Procedure(), ChanceObservationHandler {
                     ReportDiceRoll(DiceRollType.PITCH_INVASION_FAN_FACTOR, d6),
                     chanceObservation?.let(::AddChanceObservation),
                     UpdateContext(context.copy(receivingRoll = d6, receivingResult = result)),
-                    ReportPitchInvasionRoll(state.receivingTeam, d6, fanFactor),
+                    ReportPitchInvasionRoll(state.receivingTeam, d6, fanFactor, result),
                     nextNode,
                 )
             }

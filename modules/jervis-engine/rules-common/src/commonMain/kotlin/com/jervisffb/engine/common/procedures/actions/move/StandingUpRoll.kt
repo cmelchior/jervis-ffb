@@ -77,7 +77,7 @@ object StandingUpRoll : D6WithPlayerRerollProcedure() {
             val rollContext = state.getContext<StandingUpRollContext>()
             return rollContext.copy(
                 roll = D6DieRoll.create(d6),
-                isSuccess = isStandingUp(d6, rules.standingUpTarget, rollContext.modifiers)
+                isSuccess = isStandingUp(rules, d6, rollContext.modifiers)
             )
         }
     }
@@ -97,16 +97,16 @@ object StandingUpRoll : D6WithPlayerRerollProcedure() {
                     rerollSource = state.getRerollContext().source,
                     rerolledResult = d6,
                 ),
-                isSuccess = isStandingUp(d6, rules.standingUpTarget, rollContext.modifiers)
+                isSuccess = isStandingUp(rules, d6, rollContext.modifiers)
             )
         }
     }
 
     private fun isStandingUp(
-        it: D6Result,
-        target: Int,
+        rules: Rules,
+        roll: D6Result,
         modifiers: List<DiceModifier>,
     ): Boolean {
-        return it.value != 1 && (target <= it.value + modifiers.sum())
+        return roll.value != 1 && (rules.standingUpTarget <= rules.modifyD6(roll, modifiers.sum()))
     }
 }

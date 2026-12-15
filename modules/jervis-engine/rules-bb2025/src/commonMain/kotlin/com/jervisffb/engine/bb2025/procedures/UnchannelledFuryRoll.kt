@@ -58,7 +58,7 @@ object UnchannelledFuryRoll : D6WithPlayerRerollProcedure() {
         override fun updateContext(state: Game, rules: Rules, d6: D6Result): ProcedureContext {
             val context = state.getContext<UnchannelledFuryRollContext>()
             val activateContext = state.getContext<ActivatePlayerContext>()
-            return context.copy(roll = D6DieRoll.create(d6), isSuccess = calculateSuccess(activateContext, d6))
+            return context.copy(roll = D6DieRoll.create(d6), isSuccess = calculateSuccess(rules, activateContext, d6))
         }
     }
 
@@ -78,17 +78,17 @@ object UnchannelledFuryRoll : D6WithPlayerRerollProcedure() {
                     rerollSource = state.getRerollContext().source,
                     rerolledResult = d6,
                 ),
-                isSuccess = calculateSuccess(activateContext, d6),
+                isSuccess = calculateSuccess(rules, activateContext, d6),
             )
         }
     }
 
-    private fun calculateSuccess(context: ActivatePlayerContext, d6: D6Result): Boolean {
+    private fun calculateSuccess(rules: Rules, context: ActivatePlayerContext, d6: D6Result): Boolean {
         val modifier = when (context.declaredAction!!.type) {
             PlayerStandardActionType.BLOCK,
             PlayerStandardActionType.BLITZ -> 2
             else -> 0
         }
-        return d6.value + modifier >= 4
+        return rules.modifyD6(d6, modifier) >= 4
     }
 }

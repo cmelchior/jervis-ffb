@@ -1,6 +1,7 @@
 package com.jervisffb.engine.rules
 
 import com.jervisffb.engine.actions.D3Result
+import com.jervisffb.engine.actions.D6Result
 import com.jervisffb.engine.actions.D8Result
 import com.jervisffb.engine.actions.InducementSelection
 import com.jervisffb.engine.actions.SelectMoveType
@@ -60,6 +61,9 @@ import com.jervisffb.engine.rules.common.skills.SkillType
  * isolate these in their own sub-interface.
  */
 interface Rules : RulesParameters {
+
+    /** Returns the score after applying all modifiers to a single D6. */
+    fun modifyD6(roll: D6Result, modifier: Int): Int = roll.value + modifier
 
     /**
      * Checks if a given setup is valid. If not valid, a list of broken rules

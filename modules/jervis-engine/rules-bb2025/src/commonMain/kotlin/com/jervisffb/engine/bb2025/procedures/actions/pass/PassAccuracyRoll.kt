@@ -67,7 +67,7 @@ object PassAccuracyRoll: D6WithPlayerRerollProcedure() {
     }
     override fun onExitRollProcedure(state: Game, rules: Rules): Command {
         val context = state.getContext<PassContext>()
-        val updatedContext = updatePassContextWithResult(context)
+        val updatedContext = updatePassContextWithResult(rules, context)
         return UpdateContext(updatedContext)
     }
     override fun isValid(state: Game, rules: Rules) = state.assertContext<PassContext>()
@@ -243,10 +243,10 @@ object PassAccuracyRoll: D6WithPlayerRerollProcedure() {
         )
     }
 
-    private fun updatePassContextWithResult(context: PassContext): PassContext {
+    private fun updatePassContextWithResult(rules: Rules, context: PassContext): PassContext {
         val d6 = context.passingRoll!!.result
         val passingStat = context.thrower.passing
-        val modifiedRoll = d6.value + context.passingModifiers.sum()
+        val modifiedRoll = rules.modifyD6(d6, context.passingModifiers.sum())
         val successfulTestResult = when (context.type) {
             PassType.HAIL_MARY_PASS -> PassingType.INACCURATE
             else -> PassingType.ACCURATE

@@ -83,6 +83,8 @@ object DauntlessRoll: D6WithPlayerRerollProcedure() {
             return null
         }
         val diff = defenderStrength - attackerStrength
+        // Dauntless is written a bit funny, but right now the expectation is that Dauntless rolls are different
+        // than the "modifier" rules defined on page 33 in the BB2025 rulebook.
         return if (d6.value > diff) {
             DauntlessStrengthModifier(modifier = diff)
         } else {

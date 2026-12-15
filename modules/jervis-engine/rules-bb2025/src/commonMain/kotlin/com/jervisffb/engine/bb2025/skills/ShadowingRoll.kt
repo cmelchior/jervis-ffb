@@ -36,7 +36,7 @@ object ShadowingRoll : D6WithPlayerRerollProcedure() {
             val context = state.getContext<ShadowingRollContext>()
             return context.copy(
                 roll = D6DieRoll.create(d6),
-                isSuccess = isShadowingSuccessful(d6, context.modifiers),
+                isSuccess = isShadowingSuccessful(rules, d6, context.modifiers),
             )
         }
     }
@@ -61,16 +61,16 @@ object ShadowingRoll : D6WithPlayerRerollProcedure() {
                     rerollSource = state.getRerollContext().source,
                     rerolledResult = d6,
                 ),
-                isSuccess = isShadowingSuccessful(d6, context.modifiers)
+                isSuccess = isShadowingSuccessful(rules, d6, context.modifiers)
             )
         }
     }
 
-    private fun isShadowingSuccessful(roll: D6Result, modifiers: List<DiceModifier>): Boolean {
+    private fun isShadowingSuccessful(rules: Rules, roll: D6Result, modifiers: List<DiceModifier>): Boolean {
         val target = 4
         return when (roll.value) {
             1 -> false
-            in 2..5 -> (target <= roll.value + modifiers.sum())
+            in 2..5 -> (target <= rules.modifyD6(roll, modifiers.sum()))
             6 -> true
             else -> error("Invalid value: ${roll.value}")
         }

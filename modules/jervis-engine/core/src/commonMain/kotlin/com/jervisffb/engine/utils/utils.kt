@@ -88,6 +88,7 @@ import com.jervisffb.engine.model.modifiers.StatModifier
 import com.jervisffb.engine.rules.common.procedures.D6DieRoll
 import com.jervisffb.engine.rules.common.procedures.DieRoll
 import com.jervisffb.engine.rules.common.skills.SkillType
+import com.jervisffb.engine.rules.common.testAgainstAgility
 import com.jervisffb.engine.statistics.probability.Probability
 import com.jervisffb.engine.statistics.probability.Surprisal
 import kotlinx.collections.immutable.PersistentList
@@ -365,27 +366,22 @@ fun doDivingTackleHaveAnAffect(state: Game): Boolean {
 
     // Then check rolls and modifiers. Dispatch on which roll context is
     // currently active — `DodgeRoll`, `JumpRoll`, or (BB2025 only) `LeapRoll`.
-    val (rollValue, modifiedResult) = when {
+    val (roll, modifiers) = when {
         state.hasContext<DodgeRollContext>() -> state.getContext<DodgeRollContext>().let {
-            (it.roll?.result?.value ?: 0) to it.modifiedResult
+            it.roll?.result to it.rollModifiers
         }
         state.hasContext<JumpRollContext>() -> state.getContext<JumpRollContext>().let {
-            (it.roll?.result?.value ?: 0) to it.modifiedResult
+            it.roll?.result to it.modifiers
         }
         state.hasContext<LeapRollContext>() -> state.getContext<LeapRollContext>().let {
-            (it.roll?.result?.value ?: 0) to it.modifiedResult
+            it.roll?.result to it.modifiers
         }
         else -> error("Unexpected procedure: ${state.stack.currentProcedure()?.procedure}")
     }
 
-    val isNaturalSix = (rollValue == 6)
-    val modifier = DodgeRollModifier.DIVING_TACKLE.modifier * -1
-    val divingTackleHasEffect = modifiedResult >= movingPlayer.agility && modifiedResult <= movingPlayer.agility + modifier
-    if (isNaturalSix || !divingTackleHasEffect) {
-        return false
-    }
-
-    return true
+    if (roll == null) return false
+    return testAgainstAgility(movingPlayer, roll, modifiers)
+        && !testAgainstAgility(movingPlayer, roll, modifiers.adding(DodgeRollModifier.DIVING_TACKLE))
 }
 
 /**

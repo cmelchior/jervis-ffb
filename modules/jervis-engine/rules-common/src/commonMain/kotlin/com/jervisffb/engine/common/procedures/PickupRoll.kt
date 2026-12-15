@@ -36,7 +36,7 @@ object PickupRoll : D6WithPlayerRerollProcedure() {
             val context = state.getContext<PickupRollContext>()
             return context.copy(
                 roll = D6DieRoll.create(d6),
-                isSuccess = isPickupSuccess(d6, context.player.agility, context.modifiers),
+                isSuccess = isPickupSuccess(rules, d6, context.player.agility, context.modifiers),
             )
         }
     }
@@ -56,15 +56,15 @@ object PickupRoll : D6WithPlayerRerollProcedure() {
                     rerollSource = state.getRerollContext().source,
                     rerolledResult = d6,
                 ),
-                isSuccess = isPickupSuccess(d6, context.player.agility, context.modifiers)
+                isSuccess = isPickupSuccess(rules, d6, context.player.agility, context.modifiers)
             )
         }
     }
 
-    private fun isPickupSuccess(roll: D6Result, target: Int, modifiers: List<DiceModifier>): Boolean {
+    private fun isPickupSuccess(rules: Rules, roll: D6Result, target: Int, modifiers: List<DiceModifier>): Boolean {
         return when (roll.value) {
             1 -> false
-            in 2..5 -> roll.value != 1 && (target <= roll.value + modifiers.sum())
+            in 2..5 -> roll.value != 1 && (target <= rules.modifyD6(roll, modifiers.sum()))
             6 -> true
             else -> error("Invalid value: ${roll.value}")
         }

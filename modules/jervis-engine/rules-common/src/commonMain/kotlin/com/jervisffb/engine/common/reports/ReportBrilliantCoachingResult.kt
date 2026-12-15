@@ -1,8 +1,7 @@
 package com.jervisffb.engine.common.reports
 
-import com.jervisffb.engine.actions.DieResult
+import com.jervisffb.engine.common.context.BrilliantCoachingContext
 import com.jervisffb.engine.model.Team
-import com.jervisffb.engine.model.modifiers.DiceModifier
 import com.jervisffb.engine.reports.LogCategory
 import com.jervisffb.engine.reports.LogEntry
 import com.jervisffb.engine.utils.sum
@@ -10,22 +9,17 @@ import com.jervisffb.engine.utils.sum
 class ReportBrilliantCoachingResult(
     kickingTeam: Team,
     receivingTeam: Team,
-    kickingDie: DieResult,
-    kickingAssistantCoaches: Int,
-    kickingModifiers: List<DiceModifier>,
-    receivingDie: DieResult,
-    receivingAssistantCoaches: Int,
-    receivingModifiers: List<DiceModifier>,
+    context: BrilliantCoachingContext,
+    kickingResult: Int,
+    receivingResult: Int,
 ) : LogEntry() {
     override val category: LogCategory = LogCategory.GAME_PROGRESS
     override val message: String = buildString {
-        val kickingResult = kickingDie.value + kickingAssistantCoaches + kickingModifiers.sum()
-        val receivingResult = receivingDie.value + receivingAssistantCoaches + receivingModifiers.sum()
         // Hide modifiers if none are available to reduce clutter
-        append("Brilliant Coaching: ${kickingTeam.name} [${kickingDie.value} + $kickingAssistantCoaches ")
-        if (kickingModifiers.isNotEmpty()) append("+ ${kickingModifiers.sum()} ")
-        append("= $kickingResult] vs. ${receivingTeam.name} [${receivingDie.value} + $receivingAssistantCoaches ")
-        if (receivingModifiers.isNotEmpty()) append("+ ${receivingModifiers.sum()} ")
+        append("Brilliant Coaching: ${kickingTeam.name} [${context.kickingTeamRoll.value} + ${kickingTeam.assistantCoaches} ")
+        if (context.kickingTeamModifiers.isNotEmpty()) append("+ ${context.kickingTeamModifiers.sum()} ")
+        append("= $kickingResult] vs. ${receivingTeam.name} [${context.receivingTeamRoll!!.value} + ${receivingTeam.assistantCoaches} ")
+        if (context.receivingTeamModifiers.isNotEmpty()) append("+ ${context.receivingTeamModifiers.sum()} ")
         appendLine("= $receivingResult]")
 
         when {

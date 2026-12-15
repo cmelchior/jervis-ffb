@@ -2,6 +2,7 @@ package com.jervisffb.engine.bb2025
 
 import com.jervisffb.engine.InducementSettings
 import com.jervisffb.engine.TimerSettings
+import com.jervisffb.engine.actions.D6Result
 import com.jervisffb.engine.actions.MoveType
 import com.jervisffb.engine.actions.SelectMoveType
 import com.jervisffb.engine.bb2025.commands.ResetShadowingSkill
@@ -129,6 +130,13 @@ import com.jervisffb.engine.bb2025.procedures.inducements.ApplyInducements as Ap
 abstract class Rules2025(
     val parameters: RulesParametersHolder
 ) : AbstractRules(parameters) {
+
+    // See page 33 in the BB2025 rulebook
+    // Changed by November 2026 errata to allow scores to go below 1, while
+    // still being capped at 6.
+    override fun modifyD6(roll: D6Result, modifier: Int): Int {
+        return (roll.value + modifier).coerceAtMost(6)
+    }
 
     override fun isPlayerAvailableForSetup(player: Player): Boolean {
         return player.statusEffects.none {

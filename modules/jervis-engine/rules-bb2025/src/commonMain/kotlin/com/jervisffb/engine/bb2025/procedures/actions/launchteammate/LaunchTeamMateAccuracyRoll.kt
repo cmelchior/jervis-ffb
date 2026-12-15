@@ -87,7 +87,7 @@ object LaunchTeamMateAccuracyRoll: D6WithPlayerRerollProcedure() {
 
     override val RollDie = object : AbstractRollDie() {
         override fun updateContext(state: Game, rules: Rules, d6: D6Result): ProcedureContext {
-            return updateLaunchTeamMateContext(state, d6, reroll = false)
+            return updateLaunchTeamMateContext(state, rules, d6, reroll = false)
         }
     }
 
@@ -100,7 +100,7 @@ object LaunchTeamMateAccuracyRoll: D6WithPlayerRerollProcedure() {
 
     override val ReRollDie = object : AbstractReRollDie() {
         override fun updateContext(state: Game, rules: Rules, d6: D6Result): ProcedureContext {
-            return updateLaunchTeamMateContext(state, d6, reroll = true)
+            return updateLaunchTeamMateContext(state, rules, d6, reroll = true)
         }
     }
 
@@ -145,23 +145,23 @@ object LaunchTeamMateAccuracyRoll: D6WithPlayerRerollProcedure() {
         )
     }
 
-    private fun updateLaunchTeamMateContext(state: Game, d6: D6Result, reroll: Boolean): LaunchTeamMateContext {
+    private fun updateLaunchTeamMateContext(state: Game, rules: Rules, d6: D6Result, reroll: Boolean): LaunchTeamMateContext {
         val context = state.getContext<LaunchTeamMateContext>()
 
         // Calculate throw result.
         val passingStat = context.thrower.passing ?: Int.MAX_VALUE
-        val modifierTotal = context.qualityRollModifiers.sum()
+        val modifiedRoll = rules.modifyD6(d6, context.qualityRollModifiers.sum())
         val result = when {
             // The value can be modified below 1. Players with PA 1+ will fumble
             // on a modified 0 and below.
             context.thrower.passing == null -> LaunchTeamMateResult.FUMBLED
             d6.value == 6 -> LaunchTeamMateResult.SUPERB
             d6.value == 1 && passingStat != 1 -> LaunchTeamMateResult.FUMBLED
-            d6.value + modifierTotal <= 1 && passingStat > 1 -> LaunchTeamMateResult.FUMBLED
-            d6.value + modifierTotal <= 0 && passingStat == 1 -> LaunchTeamMateResult.FUMBLED
-            d6.value + modifierTotal >= passingStat -> LaunchTeamMateResult.SUPERB
-            d6.value + modifierTotal < passingStat -> LaunchTeamMateResult.SUBPAR
-            else -> INVALID_GAME_STATE("Unsupported result: ${d6.value}, target: $passingStat, modifierTotal: $modifierTotal")
+            modifiedRoll <= 1 && passingStat > 1 -> LaunchTeamMateResult.FUMBLED
+            modifiedRoll <= 0 && passingStat == 1 -> LaunchTeamMateResult.FUMBLED
+            modifiedRoll >= passingStat -> LaunchTeamMateResult.SUPERB
+            modifiedRoll < passingStat -> LaunchTeamMateResult.SUBPAR
+            else -> INVALID_GAME_STATE("Unsupported result: ${d6.value}, target: $passingStat, modified score: $modifiedRoll")
         }
 
         return if (reroll) {

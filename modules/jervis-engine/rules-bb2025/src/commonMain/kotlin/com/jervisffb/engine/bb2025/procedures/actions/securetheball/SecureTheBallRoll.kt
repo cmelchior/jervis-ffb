@@ -36,7 +36,7 @@ object SecureTheBallRoll : D6WithPlayerRerollProcedure() {
             val context = state.getContext<SecureTheBallRollContext>()
             return context.copy(
                 roll = D6DieRoll.create(d6),
-                isSuccess = isSecuringSuccessful(d6, context.modifiers),
+                isSuccess = isSecuringSuccessful(rules, d6, context.modifiers),
             )
         }
     }
@@ -57,16 +57,16 @@ object SecureTheBallRoll : D6WithPlayerRerollProcedure() {
                     rerollSource = state.getRerollContext().source,
                     rerolledResult = d6,
                 ),
-                isSuccess = isSecuringSuccessful(d6, context.modifiers)
+                isSuccess = isSecuringSuccessful(rules, d6, context.modifiers)
             )
         }
     }
 
-    private fun isSecuringSuccessful(roll: D6Result, modifiers: List<DiceModifier>): Boolean {
+    private fun isSecuringSuccessful(rules: Rules, roll: D6Result, modifiers: List<DiceModifier>): Boolean {
         val target = 2
         return when (roll.value) {
             1 -> false
-            in 2..5 -> (target <= roll.value + modifiers.sum())
+            in 2..5 -> (target <= rules.modifyD6(roll, modifiers.sum()))
             6 -> true
             else -> error("Invalid value: ${roll.value}")
         }

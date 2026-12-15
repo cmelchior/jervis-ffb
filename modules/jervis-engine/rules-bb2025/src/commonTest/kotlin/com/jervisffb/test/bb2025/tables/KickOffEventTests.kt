@@ -20,6 +20,8 @@ import com.jervisffb.engine.bb2025.procedures.TeamTurn
 import com.jervisffb.engine.common.modifiers.KickoffStatModifier
 import com.jervisffb.engine.common.procedures.ScatterRoll
 import com.jervisffb.engine.common.procedures.tables.kickoff.SolidDefense
+import com.jervisffb.engine.common.reports.ReportBrilliantCoachingResult
+import com.jervisffb.engine.common.reports.ReportCheeringFansResult
 import com.jervisffb.engine.ext.d3
 import com.jervisffb.engine.ext.d6
 import com.jervisffb.engine.ext.d8
@@ -357,6 +359,26 @@ class KickOffEventTests: JervisGameBB2025Test() {
     }
 
     @Test
+    fun cheeringFans_totalAboveSixWins() {
+        awayTeam.tempAgencyCheerleaders = 2
+        controller.rollForward(
+            *defaultBB2020Pregame(),
+            *defaultSetup(),
+            *defaultKickOffHomeTeam(
+                kickoffEvent = arrayOf(
+                    DiceRollResults(1.d6, 5.d6), // Roll Cheering Fans
+                    6.d6, // Home team roll
+                    5.d6, // Away team roll
+                ),
+            ),
+        )
+        assertFalse(homeTeam.hasFeature(TeamFeatureType.CHEERING_FANS_OFFENSIVE_ASSIST))
+        assertTrue(awayTeam.hasFeature(TeamFeatureType.CHEERING_FANS_OFFENSIVE_ASSIST))
+        val report = state.logs.filterIsInstance<ReportCheeringFansResult>().single()
+        assertTrue(report.message.contains("[5 + 2 = 7]"))
+    }
+
+    @Test
     fun cheeringFans_homeWins() {
         controller.rollForward(
             *defaultBB2020Pregame(),
@@ -558,6 +580,28 @@ class KickOffEventTests: JervisGameBB2025Test() {
         )
         assertEquals(4, homeTeam.availableRerolls.size)
         assertEquals(4, awayTeam.availableRerolls.size)
+    }
+
+    @Test
+    fun brilliantCoaching_totalAboveSixWins() {
+        homeTeam.partTimeAssistantCoaches = 2
+        awayTeam.partTimeAssistantCoaches = 1
+        controller.rollForward(
+            *defaultBB2020Pregame(),
+            *defaultSetup(),
+            *defaultKickOffHomeTeam(
+                kickoffEvent = arrayOf(
+                    DiceRollResults(2.d6, 5.d6), // Roll Brilliant Coaching
+                    5.d6, // Home team roll
+                    5.d6, // Away team roll
+                ),
+                bounce = null,
+            ),
+        )
+        assertEquals(5, homeTeam.availableRerolls.size)
+        assertEquals(4, awayTeam.availableRerolls.size)
+        val report = state.logs.filterIsInstance<ReportBrilliantCoachingResult>().single()
+        assertTrue(report.message.contains("[5 + 2 = 7]"))
     }
 
     @Test
@@ -940,7 +984,7 @@ class KickOffEventTests: JervisGameBB2025Test() {
                 kickoffEvent = arrayOf(
                     DiceRollResults(6.d6, 6.d6), // Roll Pitch Invasion
                     6.d6, // Home team rolls
-                    3.d6, // Away team rolls
+                    1.d6, // Away team rolls, modified to 5
                     2.d3, // Affected players on Receiving team
                     RandomPlayersSelected(listOf("A1".playerId, "A2".playerId)),
                 )
@@ -951,15 +995,15 @@ class KickOffEventTests: JervisGameBB2025Test() {
     }
 
     @Test
-    fun pitchInvasion_bothTeams() {
+    fun pitchInvasion_modifiedRollsTieAtSix() {
         controller.rollForward(
             *defaultBB2020Pregame(),
             *defaultSetup(),
             *defaultKickOffHomeTeam(
                 kickoffEvent = arrayOf(
                     DiceRollResults(6.d6, 6.d6), // Roll Pitch Invasion
-                    6.d6, // Home team rolls
-                    4.d6, // Away team rolls
+                    6.d6, // Home team rolls with +2 Fan Factor
+                    3.d6, // Away team rolls with +4 Fan Factor
                     2.d3, // Affected players on Receiving team
                     RandomPlayersSelected(listOf("A1".playerId, "A3".playerId)),
                     1.d3, // Affected players on Kicking team

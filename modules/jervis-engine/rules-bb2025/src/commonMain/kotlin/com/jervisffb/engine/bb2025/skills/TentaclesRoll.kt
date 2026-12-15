@@ -44,7 +44,7 @@ object TentaclesRoll : D6WithPlayerRerollProcedure() {
             return context.copy(
                 roll = D6DieRoll.create(d6),
                 modifiers = modifiers,
-                isSuccess = isTentaclesSuccessful(d6, modifiers),
+                isSuccess = isTentaclesSuccessful(rules, d6, modifiers),
             )
         }
     }
@@ -69,16 +69,16 @@ object TentaclesRoll : D6WithPlayerRerollProcedure() {
                     rerollSource = state.getRerollContext().source,
                     rerolledResult = d6,
                 ),
-                isSuccess = isTentaclesSuccessful(d6, context.modifiers)
+                isSuccess = isTentaclesSuccessful(rules, d6, context.modifiers)
             )
         }
     }
 
-    private fun isTentaclesSuccessful(roll: D6Result, modifiers: List<DiceModifier>): Boolean {
+    private fun isTentaclesSuccessful(rules: Rules, roll: D6Result, modifiers: List<DiceModifier>): Boolean {
         val target = 6
         return when (roll.value) {
             1 -> false
-            in 2..5 -> (target <= roll.value + modifiers.sum())
+            in 2..5 -> (target <= rules.modifyD6(roll, modifiers.sum()))
             6 -> true
             else -> error("Invalid value: ${roll.value}")
         }

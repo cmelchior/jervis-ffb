@@ -51,6 +51,6 @@ data class LaunchTeamMateContext(
             val roll = qualityRoll
             if (pa == null || pa == 0) return false
             if (roll == null) return false
-            return pa >= roll.result.value + qualityRollModifiers.sum()
+            return pa >= thrower.team.game.rules.modifyD6(roll.result, qualityRollModifiers.sum())
         }
 }

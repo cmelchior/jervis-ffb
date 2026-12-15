@@ -122,6 +122,20 @@ This has the following implications:
 !!! bloodbowl "Designer's Commentary May 2026"
     
     Explicitely declares that Team Rerolls are allowed during Charge!.
+    
+## Page 48 - Cheering Fans
+Even though the rules on page 33 say that "The score on a D6 can never be
+modified to above 6, regardless of modifiers.", it is assumed that rolling for
+Cheering Fans are not covered by this, as it does not use the word "modifier".
+
+This means that the final value can go above 6.
+
+## Page 48 - Brilliant Coaching
+Even though the rules on page 33 say that "The score on a D6 can never be
+modified to above 6, regardless of modifiers.", it is assumed that rolling for
+Cheering Fans are not covered by this, as it does not use the word "modifier".
+
+This means that the final value can go above 6.
 
 ## Page 50 - End Turn and Forgo Activation
 The wording around turns is a bit unclear about whether you _must_ activate all

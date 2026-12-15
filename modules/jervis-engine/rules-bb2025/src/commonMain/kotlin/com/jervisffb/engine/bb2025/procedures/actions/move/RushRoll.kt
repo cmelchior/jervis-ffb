@@ -66,7 +66,7 @@ object RushRoll: D6WithPlayerRerollProcedure() {
             val context = state.getContext<RushRollContext>()
             return context.copy(
                 roll = D6DieRoll.create(d6),
-                isSuccess = isRushSuccess(d6, context.modifiers),
+                isSuccess = isRushSuccess(rules, d6, context.modifiers),
             )
         }
     }
@@ -86,12 +86,12 @@ object RushRoll: D6WithPlayerRerollProcedure() {
                     rerollSource = state.getRerollContext().source,
                     rerolledResult = d6,
                 ),
-                isSuccess = isRushSuccess(d6, rushContext.modifiers),
+                isSuccess = isRushSuccess(rules, d6, rushContext.modifiers),
             )
         }
     }
 
-    private fun isRushSuccess(d6: D6Result, modifiers: List<DiceModifier>): Boolean {
-        return d6.value + modifiers.sum() >= 2
+    private fun isRushSuccess(rules: Rules, d6: D6Result, modifiers: List<DiceModifier>): Boolean {
+        return rules.modifyD6(d6, modifiers.sum()) >= 2
     }
 }

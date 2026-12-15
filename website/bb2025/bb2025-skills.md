@@ -233,6 +233,12 @@ you might want to _not_ use Dauntless, Jervis always applies it.
 
 This is similar to Guard and Horns.
 
+Even though the rules on page 33 say that "The score on a D6 can never be 
+modified to above 6, regardless of modifiers.", it is assumed that rolling for
+Dauntless are not covered by this, as it explicitly talk about modifiers being
+applied after. Having the result capped at 6, would also mean that Dauntless did
+not work on ST 7 players, which would be against the purpose of the skill.
+
 ## Page 127 - Defensive
 Since both Guard and Put the Boot In are applied automatically (as there is
 no use case for making it optional), the same reasoning applies to Defensive as

@@ -67,7 +67,7 @@ object RecoverPlayerRoll: Procedure(), ChanceObservationHandler {
                     UpdateContext(context.copy(
                         recoverRoll = D6DieRoll.create(d6),
                         modifiers = modifiers,
-                        isSuccess = isSuccess(d6, modifiers)
+                        isSuccess = isSuccess(rules, d6, modifiers)
                     )),
                     ExitProcedure()
                 )
@@ -77,7 +77,7 @@ object RecoverPlayerRoll: Procedure(), ChanceObservationHandler {
 
     // HELPER METHODS
 
-    private fun isSuccess(d6: D6Result, modifiers: List<DiceModifier>): Boolean {
-        return d6.value + modifiers.sum() >= 4
+    private fun isSuccess(rules: Rules, d6: D6Result, modifiers: List<DiceModifier>): Boolean {
+        return rules.modifyD6(d6, modifiers.sum()) >= 4
     }
 }

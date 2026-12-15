@@ -152,7 +152,7 @@ object BreatheFireStep: Procedure() {
 
             val defender = context.defender!!
             val modifier = if (defender.strength >= 5) -1 else 0
-            val d6Result = diceRoll.value + modifier
+            val d6Result = rules.modifyD6(diceRoll, modifier)
             val breathFireResult = when {
                 diceRoll.value == 6 -> BreatheFireResult.TARGET_KNOCKED_DOWN
                 d6Result >= 4 -> BreatheFireResult.TARGET_PLACED_PRONE

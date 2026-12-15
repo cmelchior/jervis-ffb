@@ -14,7 +14,7 @@ fun testAgainstAgility(player: Player, d6: D6Result, modifiers: List<DiceModifie
     val target = player.agility
     return when (d6.value) {
         1 -> false
-        in 2..5 -> d6.value + modifiers.sum() >= target
+        in 2..5 -> player.team.game.rules.modifyD6(d6, modifiers.sum()) >= target
         6 -> true
         else -> error("Invalid value: ${d6.value}")
     }

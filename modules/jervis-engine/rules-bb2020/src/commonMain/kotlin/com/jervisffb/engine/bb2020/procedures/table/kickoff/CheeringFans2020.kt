@@ -34,7 +34,6 @@ import com.jervisffb.engine.rules.DiceRollType
 import com.jervisffb.engine.rules.Rules
 import com.jervisffb.engine.statistics.probability.observation.ChanceObservationHandler
 import com.jervisffb.engine.utils.INVALID_GAME_STATE
-import com.jervisffb.engine.utils.sum
 
 /**
  * Procedure for handling the Kick-Off Event: "Cheering Fans" as described on page 41
@@ -172,17 +171,12 @@ object CheeringFans2020 : Procedure(), ChanceObservationHandler {
     }
 
     private fun calculateWinner(state: Game, context: CheeringFansContext): Team? {
-        return with(context) {
-            val kickingDieRoll = kickingTeamRoll?.value ?: 0
-            val receivingDieRoll = receivingTeamRoll?.value ?: 0
-            val kickingResult = kickingDieRoll + kickingTeamModifiers.sum()
-            val receivingResult = receivingDieRoll + receivingTeamModifiers.sum()
-            when {
-                kickingResult > receivingResult -> state.kickingTeam
-                receivingResult > kickingResult -> state.receivingTeam
-                kickingResult == receivingResult -> null
-                else -> INVALID_GAME_STATE("Unknown state")
-            }
+        val kickingResult = context.kickingTotal
+        val receivingResult = context.receivingTotal
+        return when {
+            kickingResult > receivingResult -> state.kickingTeam
+            receivingResult > kickingResult -> state.receivingTeam
+            else -> null
         }
     }
 }

@@ -74,7 +74,7 @@ object ReallyStupidRoll : D6WithPlayerRerollProcedure() {
             return context.copy(
                 helpAvailable = helpAvailable,
                 roll = D6DieRoll.create(d6),
-                isSuccess = calculateSuccess(d6, helpAvailable),
+                isSuccess = calculateSuccess(rules, d6, helpAvailable),
             )
         }
     }
@@ -94,13 +94,13 @@ object ReallyStupidRoll : D6WithPlayerRerollProcedure() {
                     rerollSource = state.getRerollContext().source,
                     rerolledResult = d6,
                 ),
-                isSuccess = calculateSuccess(d6, context.helpAvailable),
+                isSuccess = calculateSuccess(rules, d6, context.helpAvailable),
             )
         }
     }
 
-    private fun calculateSuccess(d6: D6Result, hasHelp: Boolean): Boolean {
+    private fun calculateSuccess(rules: Rules, d6: D6Result, hasHelp: Boolean): Boolean {
         val modifier = if (hasHelp) 2 else 0
-        return d6.value + modifier >= 4
+        return rules.modifyD6(d6, modifier) >= 4
     }
 }
