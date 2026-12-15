@@ -78,8 +78,9 @@ object KnockedDown2025: Procedure() {
         }
         override fun getAvailableActions(state: Game, rules: Rules): List<GameActionDescriptor> {
             val context = state.getContext<RiskingInjuryContext>()
-            val hasSteadyFooting = context.player.isSkillAvailable(SkillType.STEADY_FOOTING)
-            return when (hasSteadyFooting) {
+            // November 2026 errata: Steady Footing only works during the player's own activation.
+            val canUseSteadyFooting = context.player.isActive && context.player.isSkillAvailable(SkillType.STEADY_FOOTING)
+            return when (canUseSteadyFooting) {
                 true -> listOf(ConfirmWhenReady, CancelWhenReady)
                 false -> listOf(ContinueWhenReady)
             }

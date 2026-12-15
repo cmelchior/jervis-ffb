@@ -1,7 +1,6 @@
 package com.jervisffb.test.bb2025.inducements
 
 import com.jervisffb.engine.actions.Cancel
-import com.jervisffb.engine.actions.Confirm
 import com.jervisffb.engine.actions.D6Result
 import com.jervisffb.engine.actions.D8Result
 import com.jervisffb.engine.actions.DiceRollResults
@@ -49,7 +48,6 @@ import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.ext.undoActions
 import com.jervisffb.test.giveBallToPlayer
 import com.jervisffb.test.skipTurns
-import com.jervisffb.test.steadyFootingRoll
 import com.jervisffb.test.utils.assertActive
 import com.jervisffb.test.utils.assertActiveTeam
 import com.jervisffb.test.utils.assertBadlyHurt
@@ -279,20 +277,21 @@ class SportsWizardTests: JervisGameBB2025Test() {
         neighbour.assertStunned()
     }
 
+    // Steady Footing only works during the player's own activation (November 2026 errata).
     @Test
-    fun fireball_steadyFootingAvoidsFireball() {
+    fun fireball_steadyFootingDoesNotWork() {
         val target = homeTeam["H10".playerId]
         target.addSkill(SkillType.STEADY_FOOTING)
         controller.rollForward(
             *castFireballAt(PitchSquareSelected(9, 7)), // Only H10 is in the blast
             4.d6, // Hit
             NoRerollSelected(),
-            Confirm, // Use Steady Footing
-            *steadyFootingRoll(6.d6, null),
         )
-        target.assertStanding()
-        assertEquals(TeamTurn.SelectPlayerOrEndTurn, controller.currentNode())
-        state.assertActiveTeam(homeTeam)
+        target.assertKnockedDown()
+        controller.rollForward(
+            DiceRollResults(1.d6, 1.d6), // Armour holds
+        )
+        target.assertProne()
     }
 
     @Test

@@ -258,14 +258,16 @@ a test class in `modules/jervis-engine/src/commonTest/kotlin/dk/ilios/jervis/bb2
   - [x] Using Pro, prevents rerolls on other dice (e.g., Brawler)
 - [x] Steady Footing
   - [x] If success, prevents turn over
-  - [x] Prevent Fall Over (during own turn)
+  - [x] Prevent Fall Over (during own activation)
     - [x] Rush
     - [x] Jump
-    - [x] Being Thrown
-  - [x] Prevent Knocked Down (during own turn)
+    - [x] Dodge
+  - [x] Prevent Knocked Down (during own activation)
     - [x] Block
-  - [x] Prevent Knocked Down (during opponent turn)
-  - [x] Does not work when Distracted
+  - [x] Does not work outside own activation (November 2026 errata)
+    - [x] Defender being Knocked Down
+    - [x] Being Thrown
+    - [x] Fireball
 - [x] Strip Ball
     - [x] Is optional
     - [x] Bounce from square after follow up

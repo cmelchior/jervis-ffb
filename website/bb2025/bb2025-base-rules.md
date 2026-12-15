@@ -265,7 +265,7 @@ This was clarified in the Designer's Commentary, which means that the
 
 ## Page 62 - Both Down
 If both players are Knocked Down, the rules do not specify the sequence of
-events. E.g., do we first roll for Steady Footing for each player and then
+events. E.g., do we first resolve Steady Footing for each player and then
 roll Armour/Injury for each, or do we fully resolve each Knocked Down event in
 full?
 

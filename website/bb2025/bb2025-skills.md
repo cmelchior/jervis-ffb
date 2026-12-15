@@ -983,6 +983,14 @@ performed.
     Stab is an Active Trait, which can not be used when Prone.
 
 ## Page 136 - Steady Footing
+With the November 2026 errata, Steady Footing only works during the player's
+own activation, so Jervis only offers the roll to the active player.
+
+!!! bloodbowl "Errata November 2026"
+
+    Steady Footing now triggers when the player "would be Knocked Down or Fall
+    Over during their activation".
+
 !!! bloodbowl "Designer's Commentary May 2026"
 
     Can I use Team Re-rolls on the Steady Footing roll? Can I roll for Steady

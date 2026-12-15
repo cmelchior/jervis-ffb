@@ -370,6 +370,11 @@ fun useBullseye(value: Boolean) = when (value) {
     false -> Cancel
 }
 
+fun useSteadyFooting(value: Boolean) = when (value) {
+    true -> Confirm
+    false -> Cancel
+}
+
 fun foulAppearanceRoll(roll: D6Result = 6.d6, reroll: GameAction? = NoRerollSelected()) = arrayOf(
     roll,
     reroll,

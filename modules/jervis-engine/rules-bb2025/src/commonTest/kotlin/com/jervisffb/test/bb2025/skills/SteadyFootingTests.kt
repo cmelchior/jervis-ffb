@@ -1,7 +1,5 @@
 package com.jervisffb.test.bb2025.skills
 
-import com.jervisffb.engine.actions.Cancel
-import com.jervisffb.engine.actions.Confirm
 import com.jervisffb.engine.actions.DiceRollResults
 import com.jervisffb.engine.actions.DirectionSelected
 import com.jervisffb.engine.actions.EndAction
@@ -11,7 +9,6 @@ import com.jervisffb.engine.actions.PitchSquareSelected
 import com.jervisffb.engine.actions.PlayerActionSelected
 import com.jervisffb.engine.actions.PlayerSelected
 import com.jervisffb.engine.bb2025.procedures.rerolls.StandardTeamReroll
-import com.jervisffb.engine.commands.SetBallState
 import com.jervisffb.engine.ext.d6
 import com.jervisffb.engine.ext.d8
 import com.jervisffb.engine.ext.dblock
@@ -26,6 +23,8 @@ import com.jervisffb.test.activatePlayer
 import com.jervisffb.test.blitzBlock
 import com.jervisffb.test.dodge
 import com.jervisffb.test.ext.rollForward
+import com.jervisffb.test.followUp
+import com.jervisffb.test.giveBallToPlayer
 import com.jervisffb.test.jump
 import com.jervisffb.test.landingRoll
 import com.jervisffb.test.moveTo
@@ -35,14 +34,16 @@ import com.jervisffb.test.rushRoll
 import com.jervisffb.test.scatter
 import com.jervisffb.test.standardBlock
 import com.jervisffb.test.steadyFootingRoll
+import com.jervisffb.test.useSteadyFooting
 import com.jervisffb.test.utils.TeamRerollSelected
+import com.jervisffb.test.utils.assertActive
 import com.jervisffb.test.utils.assertCoordinates
 import com.jervisffb.test.utils.assertFallenOver
 import com.jervisffb.test.utils.assertKnockedDown
+import com.jervisffb.test.utils.assertNoActivePlayer
 import com.jervisffb.test.utils.assertProne
 import com.jervisffb.test.utils.assertStanding
 import com.jervisffb.test.utils.assertStunned
-import com.jervisffb.test.utils.makeDistracted
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -67,7 +68,7 @@ class SteadyFootingTests: JervisGameBB2025Test() {
         controller.rollForward(
             *activatePlayer("A1", PlayerStandardActionType.BLOCK),
             *standardBlock("H1", 1.dblock),
-            Confirm, // Use Steady Footing
+            useSteadyFooting(true),
             *steadyFootingRoll(6.d6),
         )
         assertNull(state.activePlayer)
@@ -95,7 +96,7 @@ class SteadyFootingTests: JervisGameBB2025Test() {
         defender.assertProne()
         attacker.assertStanding()
         controller.rollForward(
-            Confirm, // Use Steady Footing
+            useSteadyFooting(true),
             *steadyFootingRoll(6.d6),
         )
         defender.assertProne()
@@ -104,20 +105,22 @@ class SteadyFootingTests: JervisGameBB2025Test() {
         assertEquals(awayTeam, state.activeTeam)
     }
 
+    // Steady Footing only works during the player's own activation (November 2026 errata).
     @Test
-    fun preventPow() {
-        val defender = state.getPlayerById("H1".playerId)
-        defender.addSkill(SkillType.STEADY_FOOTING)
+    fun notAvailableForDefender() {
+        val defender = state.getPlayerById("H1".playerId).apply {
+            addSkill(SkillType.STEADY_FOOTING)
+        }
         controller.rollForward(
             *activatePlayer("A1", PlayerStandardActionType.BLOCK),
-            *standardBlock("H1", 6.dblock),
+            *standardBlock(defender, 6.dblock),
             DirectionSelected(Direction.DOWN_LEFT),
-            Cancel,
-            Confirm, // Use Steady Footing
-            *steadyFootingRoll(6.d6, reroll = null),
+            followUp(false),
+            DiceRollResults(1.d6, 1.d6),
         )
+        state.assertNoActivePlayer()
         defender.assertCoordinates(11, 6)
-        defender.assertStanding()
+        defender.assertProne()
     }
 
     @Test
@@ -129,7 +132,7 @@ class SteadyFootingTests: JervisGameBB2025Test() {
             *activatePlayer("A1", PlayerStandardActionType.BLITZ),
             PlayerSelected(defender.id), // Select target of blitz
             *blitzBlock("H1", 1.dblock),
-            Confirm, // Use Steady Footing
+            useSteadyFooting(true),
             *steadyFootingRoll(6.d6),
             *moveTo(13, 4),
             *dodge(6.d6),
@@ -143,22 +146,22 @@ class SteadyFootingTests: JervisGameBB2025Test() {
     }
 
     @Test
-    fun keepBallOnPow() {
-        val defender = state.getPlayerById("H1".playerId)
-        defender.addSkill(SkillType.STEADY_FOOTING)
-        SetBallState.carried(state.singleBall(), defender).execute(state)
-        assertTrue(defender.hasBall())
+    fun keepBallOnPlayerDown() {
+        val attacker = state.getPlayerById("A1".playerId).apply {
+            addSkill(SkillType.STEADY_FOOTING)
+            giveBallToPlayer(this)
+        }
         controller.rollForward(
             *activatePlayer("A1", PlayerStandardActionType.BLOCK),
-            *standardBlock("H1", 6.dblock),
-            DirectionSelected(Direction.DOWN_LEFT),
-            Cancel,
-            Confirm, // Use Steady Footing
-            *steadyFootingRoll(6.d6, reroll = null)
+            *standardBlock("H1", 1.dblock),
+            useSteadyFooting(true),
+            *steadyFootingRoll(6.d6),
         )
-        defender.assertCoordinates(11, 6)
-        defender.assertStanding()
-        assertTrue(defender.hasBall())
+        assertNull(state.activePlayer)
+        assertEquals(awayTeam, state.activeTeam)
+        attacker.assertCoordinates(13, 5)
+        attacker.assertStanding()
+        assertTrue(attacker.hasBall())
     }
 
     @Test
@@ -173,7 +176,7 @@ class SteadyFootingTests: JervisGameBB2025Test() {
             *moveTo(18, 7),
             *moveTo(19, 7),
             *rushRoll(1.d6), // Fail Rush
-            Confirm, // Use Steady Footing
+            useSteadyFooting(true),
             *steadyFootingRoll(6.d6),
             *moveTo(20, 7),
             *rushRoll(6.d6),
@@ -186,25 +189,6 @@ class SteadyFootingTests: JervisGameBB2025Test() {
     }
 
     @Test
-    fun notAvailableIfDistracted_knockedDown() {
-        val defender = state.getPlayerById("H1".playerId)
-        defender.apply {
-            addSkill(SkillType.STEADY_FOOTING)
-            makeDistracted()
-        }
-        assertTrue(rules.isDistracted(defender))
-        controller.rollForward(
-            *activatePlayer("A1", PlayerStandardActionType.BLOCK),
-            *standardBlock("H1", 6.dblock),
-            DirectionSelected(Direction.DOWN_LEFT),
-            Cancel,
-            DiceRollResults(1.d6, 1.d6),
-        )
-        defender.assertCoordinates(11, 6)
-        defender.assertProne()
-    }
-
-    @Test
     fun preventJump_targetSquare() {
         state.getPlayerById("H1".playerId).state = PlayerPitchState.PRONE
         val jumpingPlayer = state.getPlayerById("A1".playerId)
@@ -214,7 +198,7 @@ class SteadyFootingTests: JervisGameBB2025Test() {
             MoveTypeSelected(MoveType.JUMP),
             PitchSquareSelected(11, 5),
             *jump(3.d6), // 1 Marked Modifiers from leaving/entering
-            Confirm, // Use Steady Footing
+            useSteadyFooting(true),
             *steadyFootingRoll(6.d6),
         )
         assertEquals(jumpingPlayer, state.activePlayer)
@@ -232,7 +216,7 @@ class SteadyFootingTests: JervisGameBB2025Test() {
             MoveTypeSelected(MoveType.JUMP),
             PitchSquareSelected(11, 5),
             *jump(1.d6),
-            Confirm, // Use Steady Footing
+            useSteadyFooting(true),
             *steadyFootingRoll(6.d6),
         )
         assertEquals(jumpingPlayer, state.activePlayer)
@@ -240,10 +224,14 @@ class SteadyFootingTests: JervisGameBB2025Test() {
         jumpingPlayer.assertCoordinates(13, 5)
     }
 
+    // The thrown player is not the active player, so Steady Footing cannot be
+    // used (November 2026 errata).
     @Test
-    fun preventFailedLandingAfterBeingThrown() {
+    fun notAvailableForThrownPlayer_failedLanding() {
         setupAndStartThrowTeamMateGame()
-        awayTeam["A13".playerId].addSkill(SkillType.STEADY_FOOTING)
+        val thrownPlayer = awayTeam["A13".playerId].apply {
+            addSkill(SkillType.STEADY_FOOTING)
+        }
         controller.rollForward(
             *activatePlayer("A1", PlayerStandardActionType.THROW_TEAM_MATE),
             *moveTo(14, 4),
@@ -253,45 +241,22 @@ class SteadyFootingTests: JervisGameBB2025Test() {
             *qualityRoll(6.d6),
             *scatter(2.d8, 6.d8, 5.d8), // Always scatter
             *landingRoll(1.d6),
-            Confirm, // Use Steady Footing
-            *steadyFootingRoll(6.d6),
         )
-        awayTeam["A13".playerId].assertStanding()
-        assertNull(state.activePlayer)
-        assertEquals(awayTeam, state.activeTeam)
-    }
-
-    @Test
-    fun preventCrashLandingAfterLandingOnAnotherPlayer() {
-        setupAndStartThrowTeamMateGame()
-        awayTeam["A13".playerId].addSkill(SkillType.STEADY_FOOTING)
+        thrownPlayer.assertFallenOver()
         controller.rollForward(
-            *activatePlayer("A1", PlayerStandardActionType.THROW_TEAM_MATE),
-            PlayerSelected("A13".playerId),
-            PitchSquareSelected(12, 5),
-            *qualityRoll(6.d6),
-            *scatter(1.d8, 7.d8, 5.d8), // Hit target square
-            DiceRollResults(6.d6, 6.d6), // Armour roll
-            DiceRollResults(1.d6, 1.d6), // Stunned
-            2.d8, // Bounce to empty square
-            Confirm, // Use Steady Footing
-            *steadyFootingRoll(6.d6),
+            DiceRollResults(1.d6, 1.d6), // Armour holds
         )
-        assertEquals(awayTeam, state.activeTeam)
-        assertNull(state.activePlayer)
-        homeTeam["H1".playerId].assertStunned()
-        awayTeam["A13".playerId].assertStanding()
+        thrownPlayer.assertProne()
+        state.assertNoActivePlayer()
+        awayTeam.assertActive()
     }
 
     @Test
-    fun notAvailableIfDistracted_fallingOver() {
+    fun notAvailableForThrownPlayer_crashLanding() {
         setupAndStartThrowTeamMateGame()
-        val thrownPlayer = awayTeam["A13".playerId]
-        thrownPlayer.apply {
+        val thrownPlayer = awayTeam["A13".playerId].apply {
             addSkill(SkillType.STEADY_FOOTING)
-            makeDistracted()
         }
-        assertTrue(rules.isDistracted(awayTeam["A13".playerId]))
         controller.rollForward(
             *activatePlayer("A1", PlayerStandardActionType.THROW_TEAM_MATE),
             PlayerSelected("A13".playerId),
@@ -306,8 +271,8 @@ class SteadyFootingTests: JervisGameBB2025Test() {
         controller.rollForward(
             DiceRollResults(1.d6, 1.d6),
         )
-        assertEquals(awayTeam, state.activeTeam)
-        assertNull(state.activePlayer)
+        awayTeam.assertActive()
+        state.assertNoActivePlayer()
         homeTeam["H1".playerId].assertStunned()
         thrownPlayer.assertProne()
     }
@@ -320,7 +285,7 @@ class SteadyFootingTests: JervisGameBB2025Test() {
             *activatePlayer(player, PlayerStandardActionType.MOVE),
             *moveTo(12, 4),
             *dodge(1.d6),
-            Confirm, // Use Steady Footing
+            useSteadyFooting(true),
             *steadyFootingRoll(6.d6),
         )
         assertEquals(player, state.activePlayer)
@@ -337,7 +302,7 @@ class SteadyFootingTests: JervisGameBB2025Test() {
             *activatePlayer(player, PlayerStandardActionType.MOVE),
             *moveTo(12, 4),
             *dodge(1.d6),
-            Confirm, // Use Steady Footing
+            useSteadyFooting(true),
             1.d6,
             TeamRerollSelected<StandardTeamReroll>(),
             6.d6,
@@ -356,12 +321,12 @@ class SteadyFootingTests: JervisGameBB2025Test() {
             *activatePlayer(player, PlayerStandardActionType.MOVE),
             *moveTo(14, 4),
             *dodge(1.d6),
-            Confirm,
+            useSteadyFooting(true),
             *steadyFootingRoll(6.d6),
             *moveTo(13, 5),
             *moveTo(14, 5),
             *dodge(1.d6),
-            Confirm,
+            useSteadyFooting(true),
             *steadyFootingRoll(6.d6),
         )
         assertEquals(player, state.activePlayer)
