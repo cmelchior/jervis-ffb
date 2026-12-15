@@ -1,6 +1,5 @@
 package com.jervisffb.test.bb2025.skills
 
-import com.jervisffb.engine.actions.DiceRollResults
 import com.jervisffb.engine.actions.PassTypeSelected
 import com.jervisffb.engine.actions.PitchSquareSelected
 import com.jervisffb.engine.actions.SelectRerollOption
@@ -21,6 +20,7 @@ import com.jervisffb.test.catch
 import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
+import com.jervisffb.test.scatter
 import com.jervisffb.test.utils.SelectSkillReroll
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -91,7 +91,7 @@ class PassSkillTests: JervisGameBB2025Test() {
         )
         assertEquals(true, awayTeam["A10".playerId].getSkill<Pass>().rerollUsed)
         controller.rollForward(
-            DiceRollResults(2.d8, 8.d8, 4.d8),
+            *scatter(2.d8, 8.d8, 4.d8),
             *catch(6.d6)
         )
         assertTrue(awayTeam["A6".playerId].hasBall())

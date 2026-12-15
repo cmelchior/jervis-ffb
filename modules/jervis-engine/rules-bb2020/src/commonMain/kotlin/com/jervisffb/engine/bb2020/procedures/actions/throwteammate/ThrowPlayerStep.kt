@@ -2,12 +2,9 @@ package com.jervisffb.engine.bb2020.procedures.actions.throwteammate
 
 import com.jervisffb.engine.actions.Cancel
 import com.jervisffb.engine.actions.CancelWhenReady
-import com.jervisffb.engine.actions.D8Result
-import com.jervisffb.engine.actions.Dice
 import com.jervisffb.engine.actions.GameAction
 import com.jervisffb.engine.actions.GameActionDescriptor
 import com.jervisffb.engine.actions.PitchSquareSelected
-import com.jervisffb.engine.actions.RollDice
 import com.jervisffb.engine.actions.SelectPitchLocation
 import com.jervisffb.engine.actions.TargetSquare
 import com.jervisffb.engine.bb2020.procedures.table.injury.FallingOver2020
@@ -30,9 +27,9 @@ import com.jervisffb.engine.common.context.DeviateRollContext
 import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
 import com.jervisffb.engine.common.context.ScatterRollContext
+import com.jervisffb.engine.common.context.ScatterTarget
 import com.jervisffb.engine.common.context.ThrowInContext
 import com.jervisffb.engine.common.modifiers.LandingModifier
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.DeviateRoll
 import com.jervisffb.engine.common.procedures.Pickup
 import com.jervisffb.engine.common.procedures.ScatterRoll
@@ -41,7 +38,6 @@ import com.jervisffb.engine.common.procedures.actions.launchteammate.LandingRoll
 import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchTeamMateResult
 import com.jervisffb.engine.common.procedures.actions.move.ScoringATouchdown
 import com.jervisffb.engine.common.procedures.tables.injury.RiskingInjuryMode
-import com.jervisffb.engine.common.reports.ReportDiceRoll
 import com.jervisffb.engine.common.reports.ReportLaunchTeamMateQuality
 import com.jervisffb.engine.common.reports.ReportLaunchedPlayerGoingOutOfBounds
 import com.jervisffb.engine.common.reports.ReportPlayerBounce
@@ -54,7 +50,6 @@ import com.jervisffb.engine.fsm.Node
 import com.jervisffb.engine.fsm.ParentNode
 import com.jervisffb.engine.fsm.Procedure
 import com.jervisffb.engine.fsm.castAction
-import com.jervisffb.engine.fsm.castDiceRoll
 import com.jervisffb.engine.model.BallState
 import com.jervisffb.engine.model.Game
 import com.jervisffb.engine.model.PlayerIntermediateState
@@ -66,7 +61,6 @@ import com.jervisffb.engine.model.context.PickupRollContext
 import com.jervisffb.engine.model.context.ScoringATouchDownContext
 import com.jervisffb.engine.model.context.getContext
 import com.jervisffb.engine.model.modifiers.DiceModifier
-import com.jervisffb.engine.rules.DiceRollType
 import com.jervisffb.engine.rules.Rules
 import com.jervisffb.engine.rules.common.tables.Range
 import com.jervisffb.engine.utils.INVALID_GAME_STATE
@@ -230,8 +224,10 @@ object ThrowPlayerStep: Procedure() {
     object ScatterPlayer: ParentNode() {
         override fun onEnterNode(state: Game, rules: Rules): Command {
             val context = state.getContext<LaunchTeamMateContext>()
+            val thrownPlayer = context.thrownPlayer ?: error("Missing thrown player")
             val scatterContext = ScatterRollContext(
-                from = context.thrownPlayer!!.coordinates
+                from = context.thrownPlayer!!.coordinates,
+                target = ScatterTarget.Player(thrownPlayer),
             )
             return AddContext(scatterContext)
         }
@@ -270,7 +266,7 @@ object ThrowPlayerStep: Procedure() {
                     if (state.pitch[landsAt].isOccupied()) {
                         GotoNode(ResolveLandingInOccupiedSquare)
                     } else if (throwContext.willCrashLand) {
-                        GotoNode(BouncePlayer)
+                        GotoNode(BounceThrownPlayer)
                     } else {
                         GotoNode(ResolveLanding)
                     }
@@ -292,51 +288,39 @@ object ThrowPlayerStep: Procedure() {
                     location = context.thrower.coordinates,
                     isThrown = true,
                 ),
-                GotoNode(BouncePlayer)
+                GotoNode(BounceThrownPlayer)
             )
         }
     }
 
     // Resolve a thrown player bouncing from their current location.
-    object BouncePlayer: ActionNode() {
-        override fun actionOwner(state: Game, rules: Rules): Team = state.getContext<LaunchTeamMateContext>().thrower.team
-        override fun getAvailableActions(state: Game, rules: Rules): List<GameActionDescriptor> {
-            return listOf(RollDice(Dice.D8, type = DiceRollType.BOUNCE))
+    object BounceThrownPlayer: ParentNode() {
+        override fun onEnterNode(state: Game, rules: Rules): Command {
+            val context = state.getContext<LaunchTeamMateContext>()
+            return AddContext(BouncePlayer.Context(context.thrownPlayer!!, context.thrower.team))
         }
-        override fun applyAction(action: GameAction, state: Game, rules: Rules): Command {
-            return castDiceRoll<D8Result>(action) { bounceRoll ->
-                val throwContext = state.getContext<LaunchTeamMateContext>()
-                val direction = rules.direction(bounceRoll)
-                val thrownPlayer = throwContext.thrownPlayer!!
-                val target = thrownPlayer.coordinates.move(direction, steps = 1)
-                val landingNode = when {
-                    target.isOutOfBounds(rules) -> ResolveLandingInTheCrowd
-                    target.isOnPitch(rules) && !state.pitch[target].isOccupied() -> ResolveLanding
-                    target.isOnPitch(rules) && state.pitch[target].isOccupied() -> ResolveLandingInOccupiedSquare
-                    else -> error("Could not determine landing type at: $target")
-                }
-                compositeCommandOf(
-                    ReportDiceRoll(DiceRollType.BOUNCE, bounceRoll),
-                    SetPlayerLocation(
-                        player = thrownPlayer,
-                        location = target,
-                        isThrown = true,
-                    ),
-                    UpdateContext(
-                        throwContext.copy(
-                            target = target,
-                            outOfBoundsAt = if (landingNode == ResolveLandingInTheCrowd) thrownPlayer.coordinates else null
-                        )
-                    ),
-                    if (landingNode == ResolveLandingInTheCrowd) {
-                        ReportLaunchedPlayerGoingOutOfBounds(throwContext, scatter = false)
-                    } else {
-                        ReportPlayerBounce(throwContext, target)
 
-                    },
-                    GotoNode(landingNode)
-                )
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = BouncePlayer
+
+        override fun onExitNode(state: Game, rules: Rules): Command {
+            val bounce = state.getContext<BouncePlayer.Context>()
+            val context = state.getContext<LaunchTeamMateContext>()
+            val target = bounce.player.coordinates
+            val outOfBounds = target.isOutOfBounds(rules)
+            val landingNode = when {
+                outOfBounds -> ResolveLandingInTheCrowd
+                state.pitch[target].isOccupied() -> ResolveLandingInOccupiedSquare
+                else -> ResolveLanding
             }
+            return compositeCommandOf(
+                RemoveContext(bounce),
+                UpdateContext(context.copy(target = target, outOfBoundsAt = bounce.from.takeIf { outOfBounds })),
+                when (outOfBounds) {
+                    true -> ReportLaunchedPlayerGoingOutOfBounds(context, scatter = false)
+                    false -> ReportPlayerBounce(context, target)
+                },
+                GotoNode(landingNode),
+            )
         }
     }
 
@@ -362,7 +346,7 @@ object ThrowPlayerStep: Procedure() {
             return compositeCommandOf(
                 if (injuryContext.player.team == throwContext.thrownPlayer!!.team) SetTurnOver(TurnOver.STANDARD) else null,
                 RemoveContext<RiskingInjuryContext>(),
-                GotoNode(BouncePlayer)
+                GotoNode(BounceThrownPlayer)
             )
         }
     }
@@ -535,7 +519,7 @@ object ThrowPlayerStep: Procedure() {
             val ball = state.balls.first { it.state == BallState.BOUNCING }
             return SetCurrentBall(ball)
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             // All outcomes are determined inside Bounce, so just exit here.
             return compositeCommandOf(

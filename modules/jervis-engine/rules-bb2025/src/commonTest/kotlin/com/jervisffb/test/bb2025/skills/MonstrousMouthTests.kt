@@ -46,6 +46,7 @@ import com.jervisffb.test.moveTo
 import com.jervisffb.test.pogoRoll
 import com.jervisffb.test.pogoTo
 import com.jervisffb.test.qualityRoll
+import com.jervisffb.test.scatter
 import com.jervisffb.test.shadowPlayer
 import com.jervisffb.test.skipTurns
 import com.jervisffb.test.standardBlock
@@ -827,7 +828,7 @@ class MonstrousMouthTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(11, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(4.d8, 4.d8, 4.d8),
+            *scatter(4.d8, 4.d8, 4.d8),
             *landingRoll(6.d6)
         )
         state.assertNoActivePlayer()

@@ -1,6 +1,5 @@
 package com.jervisffb.test.bb2025.skills
 
-import com.jervisffb.engine.actions.DiceRollResults
 import com.jervisffb.engine.actions.PitchSquareSelected
 import com.jervisffb.engine.actions.PlayerSelected
 import com.jervisffb.engine.bb2025.skills.AlwaysHungry
@@ -19,6 +18,7 @@ import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.giveBallToPlayer
 import com.jervisffb.test.landingRoll
 import com.jervisffb.test.moveTo
+import com.jervisffb.test.scatter
 import com.jervisffb.test.squirmFree
 import com.jervisffb.test.utils.assertActive
 import com.jervisffb.test.utils.assertCoordinates
@@ -55,7 +55,7 @@ class AlwaysHungryTests: JervisGameBB2025Test() {
             PitchSquareSelected(11, 4),
             *alwaysHungry(2.d6),
             *accuracy(6.d6),
-            DiceRollResults(4.d8, 4.d8, 4.d8), // Always scatter
+            *scatter(4.d8, 4.d8, 4.d8), // Always scatter
             *landingRoll(6.d6)
         )
         state.assertNoActivePlayer()

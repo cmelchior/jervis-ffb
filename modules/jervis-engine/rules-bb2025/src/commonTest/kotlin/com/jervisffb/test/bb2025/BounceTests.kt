@@ -25,6 +25,7 @@ import com.jervisffb.test.landingRoll
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
 import com.jervisffb.test.qualityRoll
+import com.jervisffb.test.scatter
 import com.jervisffb.test.throwBall
 import com.jervisffb.test.utils.assertCoordinates
 import com.jervisffb.test.utils.assertProne
@@ -148,7 +149,7 @@ class BounceTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(11, 4),
             *qualityRoll(6.d6),
-            DiceRollResults(1.d8, 4.d8, 8.d8), // Always scatter, lands in [9, 4]
+            *scatter(1.d8, 4.d8, 8.d8), // Always scatter, lands in [9, 4]
             *landingRoll(1.d6),
             DiceRollResults(1.d6, 1.d6), // Fail armour roll
             4.d8, // Ball bounce, lands on first ball already in [9, 4]

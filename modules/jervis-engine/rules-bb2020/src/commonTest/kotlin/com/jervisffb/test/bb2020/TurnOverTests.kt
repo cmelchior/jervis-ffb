@@ -35,6 +35,7 @@ import com.jervisffb.test.catch
 import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
+import com.jervisffb.test.scatter
 import com.jervisffb.test.standardBlock
 import com.jervisffb.test.throwBall
 import com.jervisffb.test.utils.assertCoordinates
@@ -443,7 +444,7 @@ class TurnOverTests: JervisGameBB2020Test() {
             PlayerSelected("H2".playerId), // Select Interceptor
             6.d6, // Deflect
             2.d6, // Fail Intercept
-            DiceRollResults(5.d8, 5.d8, 5.d8), // Scatter
+            *scatter(5.d8, 5.d8, 5.d8),
             5.d8 // Bounce
         )
         // Results in a turnover
@@ -465,7 +466,7 @@ class TurnOverTests: JervisGameBB2020Test() {
             PlayerSelected("H2".playerId), // Select Interceptor
             6.d6, // Deflect
             2.d6, // Fail Intercept
-            DiceRollResults(2.d8, 7.d8, 5.d8), // Scatter
+            *scatter(2.d8, 7.d8, 5.d8),
             *catch(6.d6)
         )
         // No turnover, but pass action ends
@@ -489,7 +490,7 @@ class TurnOverTests: JervisGameBB2020Test() {
             PlayerSelected("H2".playerId), // Select Interceptor
             6.d6, // Deflect
             2.d6, // Fail Intercept
-            DiceRollResults(7.d8, 3.d8, 2.d8), // Scatter to H1
+            *scatter(7.d8, 3.d8, 2.d8),
             *catch(6.d6)
         )
         assertTrue(awayTeam["A1".playerId].hasBall())

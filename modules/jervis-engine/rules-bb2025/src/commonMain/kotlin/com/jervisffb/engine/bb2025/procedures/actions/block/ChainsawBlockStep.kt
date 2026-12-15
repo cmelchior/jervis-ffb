@@ -22,7 +22,6 @@ import com.jervisffb.engine.common.context.ActivatePlayerContext
 import com.jervisffb.engine.common.context.BlitzActionContext
 import com.jervisffb.engine.common.context.ChainsawContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.actions.block.FoulAppearanceContext
 import com.jervisffb.engine.common.procedures.actions.block.FoulAppearanceRoll
 import com.jervisffb.engine.common.procedures.tables.injury.RiskingInjuryMode
@@ -217,7 +216,7 @@ object ChainsawBlockStep: Procedure() {
                 SetCurrentBall(ball),
             )
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             return compositeCommandOf(
                 SetCurrentBall(null),

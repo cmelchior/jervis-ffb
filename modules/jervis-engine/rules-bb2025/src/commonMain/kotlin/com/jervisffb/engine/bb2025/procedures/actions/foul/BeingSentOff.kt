@@ -29,7 +29,6 @@ import com.jervisffb.engine.common.commands.SetTurnOver
 import com.jervisffb.engine.common.context.BeingSentOffContext
 import com.jervisffb.engine.common.modifiers.PlayerStatusEffectTypeCommon
 import com.jervisffb.engine.common.modifiers.banned
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.EndOfDriveSequence
 import com.jervisffb.engine.common.procedures.actions.foul.BribeRoll
 import com.jervisffb.engine.common.reports.ReportBribeResult
@@ -203,7 +202,7 @@ object BeingSentOff: Procedure() {
     }
 
     object BounceBallWhenBanned: ParentNode() {
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             return compositeCommandOf(
                 SetCurrentBall(null),

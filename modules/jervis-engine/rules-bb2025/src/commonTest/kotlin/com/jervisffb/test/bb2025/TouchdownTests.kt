@@ -41,6 +41,7 @@ import com.jervisffb.test.defaultSetup
 import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
+import com.jervisffb.test.scatter
 import com.jervisffb.test.standardBlock
 import com.jervisffb.test.throwBall
 import kotlin.test.Ignore
@@ -354,7 +355,7 @@ class TouchdownTests: JervisGameBB2025Test() {
             PassTypeSelected(PassType.STANDARD),
             PitchSquareSelected(1, 3), // Hit square in front of player in end zone
             *throwBall(3.d6), // Inaccurate Throw
-            DiceRollResults(4.d8, 5.d8, 4.d8), // Scatter on top of player ind end zone
+            *scatter(4.d8, 5.d8, 4.d8), // Scatter on top of player ind end zone
             *catch(6.d6), // Catch + Score
         )
         assertTouchdown()

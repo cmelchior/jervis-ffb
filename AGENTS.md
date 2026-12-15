@@ -297,10 +297,13 @@ rulebook's terminology and capitalization where they affect the ruling.
 - Use `## Page <number> - <rule or skill name>` for each entry and follow
   rulebook page order. Use `XXX` if the page number is unknown. Keep simple
   entries short and group complex interactions under descriptive subheadings.
-- Name the exact ambiguity, exception, or change that matters in play. Quote
-  only the rulebook phrase that matters. State what Jervis does, why it takes
-  that approach, and what happens in the relevant edge case. Use numbered steps
-  when the order of rolls, decisions, or effects matters.
+- Do not write behavior that is clearly explained in the rulebook. Focus on
+  the ambiguity or difference. Quote only the rulebook phrase that matters. 
+  Explain the reason for taking the chosen approach, and what happens in the 
+  relevant edge case. Use numbered steps when the order of rolls, decisions, or 
+  effects matters.
+- It is okay to say that a certain ruling or sequence is "arbitrary" if no
+  data can back up a given choice.
 - Attribute rulings to their source. Use `!!! bloodbowl` for official FAQs,
   errata, or Designer's Commentary, `!!! naf` for NAF rulings, and `!!! fumbbl`
   for FUMBBL rulings or client behavior. Give the date or edition when known

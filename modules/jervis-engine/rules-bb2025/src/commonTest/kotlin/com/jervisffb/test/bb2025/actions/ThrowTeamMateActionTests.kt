@@ -39,6 +39,7 @@ import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
 import com.jervisffb.test.qualityRoll
 import com.jervisffb.test.rushTo
+import com.jervisffb.test.scatter
 import com.jervisffb.test.utils.TeamRerollSelected
 import com.jervisffb.test.utils.assertCoordinates
 import com.jervisffb.test.utils.assertFallenOver
@@ -132,7 +133,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(11, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(4.d8, 4.d8, 4.d8),
+            *scatter(4.d8, 4.d8, 4.d8),
             *landingRoll(6.d6)
         )
         assertEquals(0, state.awayTeam.turnData.throwTeamMateActions)
@@ -158,7 +159,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(11, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(4.d8, 4.d8, 4.d8),
+            *scatter(4.d8, 4.d8, 4.d8),
             *landingRoll(6.d6),
             PlayerSelected("A10".playerId),
         )
@@ -188,7 +189,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(11, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(4.d8, 4.d8, 4.d8),
+            *scatter(4.d8, 4.d8, 4.d8),
             *landingRoll(6.d6)
         )
         assertEquals(0, awayTeam.turnData.throwTeamMateActions)
@@ -207,7 +208,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             TeamRerollSelected<TeamReroll>(),
             *loner(4.d6),
             5.d6,
-            DiceRollResults(4.d8, 4.d8, 4.d8), // Always scatter
+            *scatter(4.d8, 4.d8, 4.d8), // Always scatter
             *landingRoll(6.d6)
         )
         awayTeam["A13".playerId].assertStanding()
@@ -227,7 +228,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             TeamRerollSelected<TeamReroll>(),
             *loner(4.d6),
             3.d6,
-            DiceRollResults(4.d8, 4.d8, 4.d8), // Always scatter
+            *scatter(4.d8, 4.d8, 4.d8), // Always scatter
             *landingRoll(6.d6)
         )
         awayTeam["A13".playerId].assertStanding()
@@ -257,7 +258,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(11, 4),
             *qualityRoll(6.d6),
-            DiceRollResults(4.d8, 4.d8, 4.d8), // Always scatter
+            *scatter(4.d8, 4.d8, 4.d8), // Always scatter
             2.d6, // No modifiers on landing
             TeamRerollSelected<TeamReroll>(),
             3.d6
@@ -277,7 +278,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(11, 4),
             *qualityRoll(6.d6),
-            DiceRollResults(4.d8, 4.d8, 4.d8), // Always scatter
+            *scatter(4.d8, 4.d8, 4.d8), // Always scatter
             *landingRoll(6.d6),
             4.d8 // Ball bounce
         )
@@ -295,7 +296,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(11, 4),
             *qualityRoll(6.d6),
-            DiceRollResults(4.d8, 4.d8, 4.d8), // Always scatter
+            *scatter(4.d8, 4.d8, 4.d8), // Always scatter
             *landingRoll(1.d6),
             DiceRollResults(1.d6, 1.d6), // Fail armour roll
             4.d8 // Ball bounce
@@ -314,7 +315,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(8, 4), // -1 Short Pass
             *qualityRoll(5.d6), // Fail pass check
-            DiceRollResults(4.d8, 4.d8, 4.d8), // Always scatter
+            *scatter(4.d8, 4.d8, 4.d8), // Always scatter
             3.d6,
             TeamRerollSelected<TeamReroll>(),
             4.d6
@@ -350,7 +351,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(10, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 6.d8, 5.d8), // Always scatter
+            *scatter(2.d8, 6.d8, 5.d8), // Always scatter
             3.d6, // 1 marks on landing
             TeamRerollSelected<TeamReroll>(),
             4.d6
@@ -369,7 +370,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(10, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 6.d8, 5.d8), // Always scatter
+            *scatter(2.d8, 6.d8, 5.d8), // Always scatter
             *landingRoll(1.d6),
         )
         thrownPlayer.assertFallenOver()
@@ -389,7 +390,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(12, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(1.d8, 7.d8, 5.d8), // Hit target square
+            *scatter(1.d8, 7.d8, 5.d8), // Hit target square
             DiceRollResults(6.d6, 6.d6), // Armour roll
             DiceRollResults(1.d6, 1.d6), // Stunned
             7.d8, // Bounce to another player
@@ -420,7 +421,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(10, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 6.d8, 5.d8), // Initial scatter ends up on an empty space
+            *scatter(2.d8, 6.d8, 5.d8), // Initial scatter ends up on an empty space
         )
         thrownPlayer.assertFallenOver()
         controller.rollForward(
@@ -443,7 +444,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(11, 5), // Land on Hafling
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 6.d8, 5.d8), // Initial scatter ends up on an empty space
+            *scatter(2.d8, 6.d8, 5.d8), // Initial scatter ends up on an empty space
             DiceRollResults(1.d6, 1.d6),
             4.d8, // Player bounce after landing
         )
@@ -464,7 +465,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(12, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(5.d8, 5.d8, 4.d8), // Hit thrower
+            *scatter(5.d8, 5.d8, 4.d8), // Hit thrower
             DiceRollResults(1.d6, 1.d6), // Armour roll
             2.d8, // Bounce
             DiceRollResults(1.d6, 1.d6), // Armour roll
@@ -489,7 +490,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(11, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 6.d8, 5.d8), // Land on top of Home hafling
+            *scatter(2.d8, 6.d8, 5.d8), // Land on top of Home hafling
             DiceRollResults(1.d6, 1.d6), // Armour roll for player in landing square
             4.d8, // Bounce player
             DiceRollResults(1.d6, 1.d6), // Armour roll on thrown player
@@ -511,7 +512,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(11, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 6.d8, 5.d8), // Land on top of Home hafling
+            *scatter(2.d8, 6.d8, 5.d8), // Land on top of Home hafling
             DiceRollResults(6.d6, 6.d6), // Armour roll
             DiceRollResults(1.d6, 1.d6), // Injury roll
             4.d8, // Bounce player
@@ -530,7 +531,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(11, 0),
             *qualityRoll(6.d6),
-            DiceRollResults(1.d8, 5.d8, 7.d8), // Scatter out of the pitch
+            *scatter(1.d8), // Scatter out of the pitch
             DiceRollResults(1.d6, 1.d6), // Injury roll
         )
         assertEquals(homeTeam, state.activeTeam)
@@ -546,7 +547,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(11, 0),
             *qualityRoll(6.d6),
-            DiceRollResults(7.d8, 5.d8, 1.d8), // Scatter to the same square
+            *scatter(7.d8, 5.d8, 1.d8), // Scatter to the same square
             DiceRollResults(1.d6, 1.d6), // Hit H10 and roll for AV
             3.d8, // Bounce out-of-bounds
             DiceRollResults(1.d6, 1.d6), // Injury roll
@@ -569,7 +570,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(11, 0),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 2.d8, 2.d8),
+            *scatter(2.d8), // Scatter out of the pitch
             DiceRollResults(1.d6, 1.d6), // Armour roll
             2.d3, // Throw-in direction
             DiceRollResults(3.d6, 1.d6), // Throw-in distance
@@ -589,7 +590,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(14, 0),
             *qualityRoll(6.d6),
-            DiceRollResults(7.d8, 5.d8, 1.d8), // Scatter to the same square
+            *scatter(7.d8, 5.d8, 1.d8), // Scatter to the same square
             *landingRoll(6.d6)
         )
         assertEquals(Availability.AVAILABLE, thrownPlayer.available)
@@ -611,7 +612,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(14, 0),
             *qualityRoll(6.d6),
-            DiceRollResults(7.d8, 5.d8, 1.d8), // Scatter to the same square
+            *scatter(7.d8, 5.d8, 1.d8), // Scatter to the same square
             DiceRollResults(1.d6, 1.d6), // AV roll
         )
         assertEquals(Availability.AVAILABLE, thrownPlayer.available)
@@ -635,7 +636,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(10, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 6.d8, 5.d8), // Initial scatter ends up on an empty space
+            *scatter(2.d8, 6.d8, 5.d8), // Initial scatter ends up on an empty space
         )
         thrownPlayer.assertFallenOver()
         controller.rollForward(
@@ -656,7 +657,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(10, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 6.d8, 5.d8), // Initial scatter ends up on an empty space
+            *scatter(2.d8, 6.d8, 5.d8), // Initial scatter ends up on an empty space
         )
         thrownPlayer.assertFallenOver()
         controller.rollForward(
@@ -681,7 +682,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("H13".playerId),
             PitchSquareSelected(15, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 5.d8, 6.d8), // Land on top of Away hafling
+            *scatter(2.d8, 5.d8, 6.d8), // Land on top of Away hafling
             DiceRollResults(1.d6, 1.d6), // Armour roll
             5.d8, // Bounce ball
             5.d8, // Bounce player, landing on the ball again
@@ -715,7 +716,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(16, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 5.d8, 6.d8), // Scatter back to starting point
+            *scatter(2.d8, 5.d8, 6.d8), // Scatter back to starting point
             *landingRoll(6.d6),
             5.d8, // Bounce ball already in square
         )
@@ -751,7 +752,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(16, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 5.d8, 6.d8), // Scatter back to the starting point
+            *scatter(2.d8, 5.d8, 6.d8), // Scatter back to the starting point
             *landingRoll(1.d6), // Fail landing on ball
             DiceRollResults(6.d6, 6.d6),
             DiceRollResults(6.d6, 6.d6),
@@ -788,7 +789,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(0, 7),
             *qualityRoll(6.d6),
-            DiceRollResults(3.d8, 7.d8, 4.d8), // Scatter back to the starting point.
+            *scatter(3.d8, 7.d8, 4.d8), // Scatter back to the starting point.
             *landingRoll(6.d6), // Land successfully on the end-zone.
             Confirm // Accept Touchdown
         )
@@ -812,7 +813,7 @@ class ThrowTeamMateActionTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(0, 7),
             *qualityRoll(6.d6),
-            DiceRollResults(3.d8, 7.d8, 4.d8), // Scatter back to the starting point.
+            *scatter(3.d8, 7.d8, 4.d8), // Scatter back to the starting point.
             *landingRoll(1.d6), // Land successfully on the end-zone.
             DiceRollResults(1.d6, 1.d6),
             5.d8 // Bounce ball

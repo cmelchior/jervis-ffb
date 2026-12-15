@@ -15,9 +15,10 @@ import com.jervisffb.engine.actions.PlayerSelected
 import com.jervisffb.engine.actions.RandomPlayersSelected
 import com.jervisffb.engine.actions.RollDice
 import com.jervisffb.engine.actions.SelectPlayer
+import com.jervisffb.engine.bb2025.procedures.BounceBall
 import com.jervisffb.engine.bb2025.procedures.TeamTurn
 import com.jervisffb.engine.common.modifiers.KickoffStatModifier
-import com.jervisffb.engine.common.procedures.Bounce
+import com.jervisffb.engine.common.procedures.ScatterRoll
 import com.jervisffb.engine.common.procedures.tables.kickoff.SolidDefense
 import com.jervisffb.engine.ext.d3
 import com.jervisffb.engine.ext.d6
@@ -46,6 +47,7 @@ import com.jervisffb.test.defaultHomeSetup
 import com.jervisffb.test.defaultKickOffHomeTeam
 import com.jervisffb.test.defaultSetup
 import com.jervisffb.test.ext.rollForward
+import com.jervisffb.test.scatter
 import com.jervisffb.test.skipTurns
 import com.jervisffb.test.utils.SelectSingleBlockDieResult
 import com.jervisffb.test.utils.assertCoordinates
@@ -630,7 +632,7 @@ class KickOffEventTests: JervisGameBB2025Test() {
         )
         assertEquals(BallState.SCATTERED, state.currentBall().state)
         controller.rollForward(
-            DiceRollResults(2.d8, 2.d8, 2.d8), // Scatter 3 times
+            *scatter(2.d8, 2.d8, 2.d8),
             2.d8 // Final bounce
         )
         assertEquals(Weather.PERFECT_CONDITIONS, state.weather)
@@ -649,7 +651,7 @@ class KickOffEventTests: JervisGameBB2025Test() {
                 kickoffEvent = arrayOf(
                     DiceRollResults(4.d6, 4.d6), // Roll Changing Weather
                     DiceRollResults(3.d6, 4.d6), // Roll Perfect Conditions
-                    DiceRollResults(2.d8, 2.d8, 2.d8), // Scatter 3 times up
+                    *scatter(2.d8, 2.d8, 2.d8), // Scatter 3 times up
                     PlayerSelected("A1".playerId), // Touchback -> give to A1
                 ),
                 bounce = null
@@ -671,7 +673,7 @@ class KickOffEventTests: JervisGameBB2025Test() {
                 kickoffEvent = arrayOf(
                     DiceRollResults(4.d6, 4.d6), // Roll Changing Weather
                     DiceRollResults(3.d6, 4.d6), // Roll Perfect Conditions
-                    DiceRollResults(5.d8, 5.d8, 2.d8), // Scatter 3 times up to the right, back to receivers side [14, 6]
+                    *scatter(5.d8, 5.d8, 2.d8), // Scatter 3 times up to the right, back to receivers side [14, 6]
                 ),
                 bounce = 2.d8 // Bounce to [14, 5]
             ),
@@ -746,7 +748,8 @@ class KickOffEventTests: JervisGameBB2025Test() {
             PitchSquareSelected(14,14),
             EndSetup
         )
-        assertEquals(Bounce.RollDirection, controller.currentNode())
+        assertEquals(BounceBall.ScatterBall, state.stack.get(-1).currentNode())
+        assertEquals(ScatterRoll.RollDice, controller.currentNode())
     }
 
     @Test

@@ -21,7 +21,6 @@ import com.jervisffb.engine.common.context.ActivatePlayerContext
 import com.jervisffb.engine.common.context.BlitzActionContext
 import com.jervisffb.engine.common.context.ProjectileVomitContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.tables.injury.RiskingInjuryMode
 import com.jervisffb.engine.common.reports.ReportSkillUsed
 import com.jervisffb.engine.fsm.ActionNode
@@ -219,7 +218,7 @@ object ProjectileVomitStep: Procedure() {
     }
 
     object BounceBall: ParentNode() {
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             return compositeCommandOf(
                 SetCurrentBall(null),

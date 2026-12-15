@@ -23,6 +23,9 @@ data class LaunchTeamMateContext(
     val qualityRoll: D6DieRoll? = null,
     val qualityRollModifiers: PersistentList<DiceModifier> = persistentListOf(),
     val qualityRollResult: LaunchTeamMateResult? = null,
+    // How many times the thrown player Scatters before landing. Normally
+    // Scatter(3), but skills can reduce it, e.g. Bullseye on a Superb Throw.
+    val scatterCount: Int = 3,
 
     // BB2020: If a player without TZ or prone/stunned are thrown they will bounce one
     // extra time before landing. They will automatically fail the landing roll. This is called

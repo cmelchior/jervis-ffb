@@ -15,6 +15,7 @@ import com.jervisffb.test.JervisGameBB2025Test
 import com.jervisffb.test.activatePlayer
 import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.qualityRoll
+import com.jervisffb.test.scatter
 import com.jervisffb.test.utils.assertKnockedOut
 import com.jervisffb.test.utils.assertProne
 import com.jervisffb.test.utils.assertStunned
@@ -47,7 +48,7 @@ class LethalFlightTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(12, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(1.d8, 7.d8, 5.d8), // Hit target square
+            *scatter(1.d8, 7.d8, 5.d8), // Hit target square
             DiceRollResults(3.d6, 6.d6), // Armour roll
             Confirm, // Use Lethal Flight
             DiceRollResults(1.d6, 1.d6), // Stunned
@@ -69,7 +70,7 @@ class LethalFlightTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(12, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(1.d8, 7.d8, 5.d8), // Hit target square
+            *scatter(1.d8, 7.d8, 5.d8), // Hit target square
             DiceRollResults(2.d6, 6.d6), // Armour roll
             2.d8, // Bounce to empty square
             DiceRollResults(1.d6, 1.d6), // Thrown Player Prone
@@ -89,7 +90,7 @@ class LethalFlightTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(12, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(1.d8, 7.d8, 5.d8), // Hit target square
+            *scatter(1.d8, 7.d8, 5.d8), // Hit target square
             DiceRollResults(5.d6, 6.d6), // Armour roll
             DiceRollResults(1.d6, 6.d6), // Stunned, bumped to Knocked Out
             Confirm, // Use Lethal Flight
@@ -114,7 +115,7 @@ class LethalFlightTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(12, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(1.d8, 7.d8, 5.d8), // Hit target square
+            *scatter(1.d8, 7.d8, 5.d8), // Hit target square
             DiceRollResults(3.d6, 6.d6), // Armour roll
             2.d8, // Bounce to empty square
             DiceRollResults(1.d6, 1.d6), // Thrown Player Prone
@@ -134,7 +135,7 @@ class LethalFlightTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(12, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(1.d8, 7.d8, 5.d8), // Hit target square
+            *scatter(1.d8, 7.d8, 5.d8), // Hit target square
             DiceRollResults(3.d6, 6.d6), // AV roll
             Confirm, // Use Lethal Flight
             DiceRollResults(1.d6, 1.d6), // Stunned

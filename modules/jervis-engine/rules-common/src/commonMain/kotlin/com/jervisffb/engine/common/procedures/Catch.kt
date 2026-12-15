@@ -19,6 +19,7 @@ import com.jervisffb.engine.commands.fsm.GotoNode
 import com.jervisffb.engine.common.context.CatchContext
 import com.jervisffb.engine.common.context.DivingCatchContext
 import com.jervisffb.engine.common.context.ScatterRollContext
+import com.jervisffb.engine.common.context.ScatterTarget
 import com.jervisffb.engine.common.context.ThrowInContext
 import com.jervisffb.engine.common.modifiers.CatchModifier
 import com.jervisffb.engine.common.modifiers.DisturbingPresenceModifier
@@ -292,7 +293,7 @@ object Catch : Procedure() {
             val ball = state.currentBall()
             return when (ball.state) {
                 BallState.SCATTERED -> {
-                    val scatterContext = ScatterRollContext(from = ball.coordinates)
+                    val scatterContext = ScatterRollContext(from = ball.coordinates, target = ScatterTarget.Ball(ball))
                     AddContext(scatterContext)
                 }
                 else -> null
@@ -302,7 +303,7 @@ object Catch : Procedure() {
             return if (state.currentBall().state == BallState.SCATTERED) {
                 ScatterRoll
             } else {
-                Bounce
+                rules.bounceBall
             }
         }
         override fun onExitNode(state: Game, rules: Rules): Command {
@@ -366,7 +367,7 @@ object Catch : Procedure() {
     }
 
     object ScatteredBallLandingOnPlayer: ParentNode() {
-        override fun onEnterNode(state: Game, rules: Rules): Command? {
+        override fun onEnterNode(state: Game, rules: Rules): Command {
             val ball = state.currentBall()
             val scatterContext = state.getContext<ScatterRollContext>()
             val landsAt = scatterContext.landsAt ?: INVALID_GAME_STATE("Missing landsAt: $scatterContext")
@@ -399,7 +400,7 @@ object Catch : Procedure() {
                 SetBallLocation(ball, scatterContext.landsAt!!)
             )
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command = ExitProcedure()
     }
 

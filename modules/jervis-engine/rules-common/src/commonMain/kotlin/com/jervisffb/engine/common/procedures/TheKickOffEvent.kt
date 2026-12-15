@@ -16,6 +16,7 @@ import com.jervisffb.engine.commands.fsm.GotoNode
 import com.jervisffb.engine.commands.probabiliy.AddChanceObservation
 import com.jervisffb.engine.common.commands.SetAbortIfBallOutOfBounds
 import com.jervisffb.engine.common.context.ScatterRollContext
+import com.jervisffb.engine.common.context.ScatterTarget
 import com.jervisffb.engine.common.procedures.dicerolls.createFinalTableLookupObservation
 import com.jervisffb.engine.common.reports.ReportDiceRoll
 import com.jervisffb.engine.fsm.ActionNode
@@ -104,6 +105,7 @@ object TheKickOffEvent : Procedure(), ChanceObservationHandler {
             return AddContext(
                 ScatterRollContext(
                     from = ball.coordinates,
+                    target = ScatterTarget.Ball(ball),
                 )
             )
         }
@@ -175,7 +177,7 @@ object TheKickOffEvent : Procedure(), ChanceObservationHandler {
     }
 
     object BounceFromPronePlayer: ParentNode() {
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             // If ball went out of bounds, another touchback is awarded.
             // "out-of-bounds" also covers crossing back over the LoS

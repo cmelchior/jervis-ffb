@@ -1,7 +1,8 @@
 package com.jervisffb.fumbbl.net.adapter.impl
 
 import com.jervisffb.engine.actions.DiceRollResults
-import com.jervisffb.engine.common.procedures.Bounce
+import com.jervisffb.engine.bb2020.procedures.Bounce
+import com.jervisffb.engine.common.procedures.ScatterRoll
 import com.jervisffb.engine.model.Game
 import com.jervisffb.engine.rules.common.tables.RandomDirectionTemplate
 import com.jervisffb.fumbbl.net.adapter.CommandActionMapper
@@ -31,6 +32,10 @@ object BounceBallMapper: CommandActionMapper {
         val report = command.firstReport() as ScatterBallReport
         val direction = report.directionArray.first().transformToJervisDirection()
         val roll = RandomDirectionTemplate.getRollForDirection(direction)
-        newActions.add(DiceRollResults(roll), Bounce.RollDirection)
+        val node = when (jervisGame.rules.bounceBall) {
+            Bounce -> Bounce.RollDirection
+            else -> ScatterRoll.RollDice
+        }
+        newActions.add(DiceRollResults(roll), node)
     }
 }

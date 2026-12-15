@@ -15,9 +15,9 @@ import com.jervisffb.engine.statistics.probability.observation.ChanceResultId
 
 /**
  * Creates a finalized observation for a roll that is looking a result up on a
- * table. This means that the outcome is TARGET_SET and the result is an
- * automatic "success" since, by our definition of the Jervis Probability Score,
- * rolling a die also sets the target to that die.
+ * table. This means that the outcome is [ChanceOutcomeCategory.TARGET_SET] and
+ * the result is an automatic "success" since, by our definition of the Jervis
+ * Probability Score, rolling a die also sets the target to that die.
  *
  * Examples: Rolling on the Kick-off or Weather table.
  * Example: Coin Toss can be seen as a table lookup with 2 entries.

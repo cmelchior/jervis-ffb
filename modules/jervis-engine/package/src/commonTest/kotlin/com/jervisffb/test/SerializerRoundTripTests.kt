@@ -6,9 +6,14 @@ import com.jervisffb.engine.bb2020.inducements.wizards.WizardType2020
 import com.jervisffb.engine.bb2025.BB7Rules2025
 import com.jervisffb.engine.bb2025.StandardBB2025Rules
 import com.jervisffb.engine.bb2025.inducements.wizards.WizardType2025
+import com.jervisffb.engine.bb2025.skills.Bullseye
+import com.jervisffb.engine.ext.d8
 import com.jervisffb.engine.model.inducements.wizard.WizardType
 import com.jervisffb.engine.rules.Rules
+import com.jervisffb.engine.rules.common.procedures.D8DieRoll
+import com.jervisffb.engine.rules.common.procedures.DieRoll
 import com.jervisffb.engine.serialization.JervisSerialization.jervisEngineSerializerModule
+import com.jervisffb.test.bb2025.createDefaultHomeTeamBB2025
 import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -28,6 +33,15 @@ class SerializerRoundTripTests {
         useArrayPolymorphism = true
         allowStructuredMapKeys = true
         serializersModule = jervisEngineSerializerModule
+    }
+
+    @Test
+    fun rerolledD8RoundTrip() {
+        val thrower = createDefaultHomeTeamBB2025(StandardBB2025Rules()).first()
+        val die = D8DieRoll.create(2.d8, indexInPool = 1).copyReroll(Bullseye(thrower), 7.d8)
+        val serializer = PolymorphicSerializer(DieRoll::class)
+        val serialized = json.encodeToJsonElement(serializer, die)
+        assertEquals(die, json.decodeFromJsonElement(serializer, serialized))
     }
 
     @Test

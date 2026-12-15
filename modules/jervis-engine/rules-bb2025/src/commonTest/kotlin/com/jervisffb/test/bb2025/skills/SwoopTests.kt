@@ -24,6 +24,7 @@ import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.landingRoll
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.qualityRoll
+import com.jervisffb.test.scatter
 import com.jervisffb.test.swoopDirectionRoll
 import com.jervisffb.test.swoopDistanceRoll
 import com.jervisffb.test.utils.TeamRerollSelected
@@ -214,7 +215,7 @@ class SwoopTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(9, 4),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 4.d8, 8.d8),
+            *scatter(2.d8, 4.d8, 8.d8),
             DiceRollResults(1.d6, 1.d6) // Auto fail landing, player Falls Over
         )
         assertNull(state.activePlayer)
@@ -237,7 +238,7 @@ class SwoopTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(9, 4),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 4.d8, 8.d8),
+            *scatter(2.d8, 4.d8, 8.d8),
             DiceRollResults(1.d6, 1.d6) // Auto fail landing, player Falls Over
         )
         assertNull(state.activePlayer)
@@ -266,23 +267,29 @@ class SwoopTests: JervisGameBB2025Test() {
         thrownPlayer.assertCoordinates(14, 5)
     }
 
+    // When Swoop is used, Bullseye will not be used to reduce the scatter
     @Test
-    fun doesNotWorkIfBullseyeIsUsed() {
-        val thrower = awayTeam["A1".playerId]
-        thrower.addSkill(SkillType.BULLSEYE)
-        val thrownPlayer = awayTeam["A13".playerId]
-        thrownPlayer.addSkill(SkillType.SWOOP)
+    fun canUseSwoopOnSuperbThrowWithBullseye() {
+        val thrower = awayTeam["A1".playerId].apply {
+            addSkill(SkillType.BULLSEYE)
+        }
+        val thrownPlayer = awayTeam["A13".playerId].apply {
+            addSkill(SkillType.SWOOP)
+        }
         controller.rollForward(
             *activatePlayer(thrower, PlayerStandardActionType.THROW_TEAM_MATE),
             *moveTo(14, 4),
             *dodge(),
             PlayerSelected(thrownPlayer),
-            PitchSquareSelected(11, 4), // Quick Pass - No modifiers
-            *qualityRoll(5.d6),
-            Confirm, // Use Bullseye
+            PitchSquareSelected(9, 4),
+            *qualityRoll(6.d6),
+            Confirm, // Use Swoop
+            DirectionSelected(Direction.LEFT),
+            *swoopDirectionRoll(3.d3),
+            *swoopDistanceRoll(2.d6),
             *landingRoll(6.d6)
         )
         thrownPlayer.assertStanding()
-        thrownPlayer.assertCoordinates(11, 4)
+        thrownPlayer.assertCoordinates(7, 2)
     }
 }

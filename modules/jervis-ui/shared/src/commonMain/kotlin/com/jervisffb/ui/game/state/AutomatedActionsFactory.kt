@@ -53,7 +53,6 @@ import com.jervisffb.engine.bb2025.procedures.rerolls.UseBrawlerReroll
 import com.jervisffb.engine.bb2025.skills.SafePairOfHandsStep
 import com.jervisffb.engine.bb2025.skills.SureHands
 import com.jervisffb.engine.common.actions.createRandomAction
-import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.PassContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
 import com.jervisffb.engine.common.procedures.Catch
@@ -77,12 +76,10 @@ import com.jervisffb.engine.model.context.MoveContext
 import com.jervisffb.engine.model.context.getContext
 import com.jervisffb.engine.model.context.getContextOrNull
 import com.jervisffb.engine.model.isSkillAvailable
-import com.jervisffb.engine.model.locations.PitchCoordinate
 import com.jervisffb.engine.rules.bb2020.procedures.actions.block.standard.StandardBlockChooseResult
 import com.jervisffb.engine.rules.common.rerolls.TeamReroll
 import com.jervisffb.engine.rules.common.skills.Skill
 import com.jervisffb.engine.rules.common.skills.SkillType
-import com.jervisffb.engine.rules.common.tables.Range
 import com.jervisffb.engine.utils.containsActionWithRandomBehavior
 import com.jervisffb.engine.utils.doDivingTackleHaveAnAffect
 import com.jervisffb.ui.game.viewmodel.Feature
@@ -443,20 +440,9 @@ class AutomatedActionsFactory(
             return Confirm
         }
 
+        // Always use Bullseye to reduce the Scatter on a Superb Throw
         if (menuViewModel.isFeatureEnabled(Feature.ALWAYS_USE_BULLSEYE) && (currentNode == LaunchTeamMateStep.ChooseToUseBullseye)) {
-            // If the throw is at the limit of the thrown range, the Coach should choose (as they might want to scatter beyond it)
-            // Otherwise we can automatically apply Bullseye.
-            val context = controller.state.getContext<LaunchTeamMateContext>()
-            val target = context.target ?: PitchCoordinate.UNKNOWN
-            val rules = controller.rules
-            val range = rules.rangeRuler.measure(context.thrower, target)
-            if (range == Range.OUT_OF_RANGE) return Confirm
-            val atEdgeOfAllowedRange = target.getSurroundingCoordinates(rules, distance = 1, includeOutOfBounds = false)
-                .any { neighbor ->
-                    val neighborRange = rules.rangeRuler.measure(context.thrower, neighbor)
-                    neighborRange == Range.LONG_PASS
-                }
-            if (!atEdgeOfAllowedRange) return Confirm
+            return Confirm
         }
 
         fun isOnlyTeamRerolls(availableActions: ActionRequest): Boolean {

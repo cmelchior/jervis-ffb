@@ -23,8 +23,8 @@ import com.jervisffb.engine.common.commands.SetTurnOver
 import com.jervisffb.engine.common.context.InterceptionContext
 import com.jervisffb.engine.common.context.PassContext
 import com.jervisffb.engine.common.context.ScatterRollContext
+import com.jervisffb.engine.common.context.ScatterTarget
 import com.jervisffb.engine.common.context.ThrowInContext
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.ResolveBallLandingOnPitch
 import com.jervisffb.engine.common.procedures.ScatterRoll
 import com.jervisffb.engine.common.procedures.ThrowIn
@@ -156,7 +156,8 @@ object PassStep: Procedure() {
                 SetBallLocation(ball, target),
                 AddContext(
                     ScatterRollContext(
-                        from = target
+                        from = target,
+                        target = ScatterTarget.Ball(ball),
                     )
                 )
             )
@@ -239,7 +240,7 @@ object PassStep: Procedure() {
                 SetTurnOver(TurnOver.STANDARD), // A Fumbled Pass is always a turn-over, regardless of where the ball lands
             )
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command = ExitProcedure()
     }
 

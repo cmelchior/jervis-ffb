@@ -11,8 +11,9 @@ import com.jervisffb.engine.actions.PlayersSelected
 import com.jervisffb.engine.actions.RandomPlayersSelected
 import com.jervisffb.engine.actions.SelectPlayer
 import com.jervisffb.engine.actions.SelectPlayers
+import com.jervisffb.engine.bb2025.procedures.BounceBall
 import com.jervisffb.engine.bb2025.procedures.TeamTurn
-import com.jervisffb.engine.common.procedures.Bounce
+import com.jervisffb.engine.common.procedures.ScatterRoll
 import com.jervisffb.engine.ext.d3
 import com.jervisffb.engine.ext.d6
 import com.jervisffb.engine.ext.d8
@@ -122,7 +123,8 @@ class BB7KickOffEventTests: JervisGameBB72025Test() {
             PitchSquareSelected(7,2),
             EndSetup
         )
-        assertEquals(Bounce.RollDirection, controller.currentNode())
+        assertEquals(BounceBall.ScatterBall, state.stack.get(-1).currentNode())
+        assertEquals(ScatterRoll.RollDice, controller.currentNode())
     }
 
     @Test
@@ -215,7 +217,8 @@ class BB7KickOffEventTests: JervisGameBB72025Test() {
             PlayerSelected("A2".playerId),
             PitchSquareSelected(12,3),
         )
-        assertEquals(Bounce.RollDirection, controller.currentNode())
+        assertEquals(BounceBall.ScatterBall, state.stack.get(-1).currentNode())
+        assertEquals(ScatterRoll.RollDice, controller.currentNode())
     }
 
     @Test

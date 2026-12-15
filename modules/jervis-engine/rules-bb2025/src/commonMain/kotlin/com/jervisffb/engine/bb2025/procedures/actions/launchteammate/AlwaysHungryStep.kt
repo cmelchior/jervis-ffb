@@ -13,7 +13,6 @@ import com.jervisffb.engine.commands.fsm.ExitProcedure
 import com.jervisffb.engine.commands.fsm.GotoNode
 import com.jervisffb.engine.common.commands.SetCurrentBall
 import com.jervisffb.engine.common.commands.SetTurnOver
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.fsm.ComputationNode
 import com.jervisffb.engine.fsm.Node
 import com.jervisffb.engine.fsm.ParentNode
@@ -84,7 +83,7 @@ object AlwaysHungryStep: Procedure() {
     }
 
     object BounceBallFromEatenPlayer: ParentNode() {
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             return compositeCommandOf(
                 SetTurnOver(TurnOver.STANDARD),

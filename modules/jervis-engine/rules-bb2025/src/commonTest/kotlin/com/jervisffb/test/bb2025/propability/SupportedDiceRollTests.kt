@@ -38,7 +38,6 @@ import com.jervisffb.engine.bb2025.skills.ShadowingRoll
 import com.jervisffb.engine.bb2025.skills.TentaclesRoll
 import com.jervisffb.engine.common.procedures.AnimalSavageryRoll
 import com.jervisffb.engine.common.procedures.BloodLustRoll
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.CatchRoll
 import com.jervisffb.engine.common.procedures.DetermineKickingTeamStep
 import com.jervisffb.engine.common.procedures.DeviateRoll
@@ -208,7 +207,7 @@ class SupportedDiceRollTests {
             DiceRollType.BLOCK -> SingleStandardBlockRollDice // TODO This doesn't cover all the procedures. We probably need to handle block specifically
             DiceRollType.BLOODLUST -> BloodLustRoll
             DiceRollType.BONE_HEAD -> BoneHeadRoll
-            DiceRollType.BOUNCE -> Bounce
+            DiceRollType.BOUNCE -> ScatterRoll
             DiceRollType.BREATHE_FIRE -> BreatheFireRoll
             DiceRollType.BRIBE -> BribeRoll
             DiceRollType.BRILLIANT_COACHING -> BrilliantCoaching

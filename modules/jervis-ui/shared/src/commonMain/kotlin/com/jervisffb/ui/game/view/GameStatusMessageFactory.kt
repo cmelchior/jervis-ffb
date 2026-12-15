@@ -1,9 +1,11 @@
 package com.jervisffb.ui.game.view
 
 import com.jervisffb.engine.actions.D6Result
+import com.jervisffb.engine.bb2020.procedures.Bounce
 import com.jervisffb.engine.bb2020.procedures.actions.block.PushStepInitialMoveSequence2020
 import com.jervisffb.engine.bb2020.procedures.actions.block.Stumble2020
 import com.jervisffb.engine.bb2020.procedures.actions.pass.AccuracyRoll
+import com.jervisffb.engine.bb2020.procedures.actions.throwteammate.BouncePlayer
 import com.jervisffb.engine.bb2020.procedures.blitz.BlitzAction
 import com.jervisffb.engine.bb2020.procedures.table.kickoff.CheeringFans2020
 import com.jervisffb.engine.bb2025.procedures.BB7KickOffDeviateRoll
@@ -66,8 +68,9 @@ import com.jervisffb.engine.common.context.DeviateRollContext
 import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.PrayersToNuffleRollContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
+import com.jervisffb.engine.common.context.ScatterRollContext
+import com.jervisffb.engine.common.context.ScatterTarget
 import com.jervisffb.engine.common.procedures.AnimalSavageryRoll
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.Catch
 import com.jervisffb.engine.common.procedures.CatchRoll
 import com.jervisffb.engine.common.procedures.DealWithSecretWeaponsStep
@@ -123,6 +126,7 @@ import com.jervisffb.engine.model.context.QuickSnapContext
 import com.jervisffb.engine.model.context.SteadyFootingRollContext
 import com.jervisffb.engine.model.context.getContext
 import com.jervisffb.engine.model.context.getContextOrNull
+import com.jervisffb.engine.rules.DiceRollType
 import com.jervisffb.engine.rules.Rules
 import com.jervisffb.engine.rules.builder.DiceRollOwner
 import com.jervisffb.engine.rules.builder.GameType
@@ -241,7 +245,6 @@ class GameStatusMessageFactory(private val menuViewModel: MenuViewModel, private
             BoneHeadRollBB2020.RollDie to "Roll D6 for Bone Head",
             BoneHeadRollBB2025.ReRollDie to "Re-roll D6 to avoid Bone Head",
             BoneHeadRollBB2025.RollDie to "Roll D6 for Bone Head",
-            Bounce.RollDirection to "Roll D8 to Bounce the Ball",
             BreatheFireRoll.ReRollDie to "Re-roll D6 to Breathe Fire",
             BreatheFireRoll.RollDie to "Roll D6 to Breathe Fire",
             BrilliantCoaching.KickingTeamRollDie to "Roll D6 for Brilliant Coaching",
@@ -337,7 +340,6 @@ class GameStatusMessageFactory(private val menuViewModel: MenuViewModel, private
             WeatherRoll.RollWeatherDice to "Roll 2D6 for the Weather",
             ZapRoll.ReRollDie to "Re-roll D6 to turn the player into a Frog",
             ZapRoll.RollDie to "Roll D6 to turn the player into a Frog",
-            com.jervisffb.engine.bb2020.procedures.actions.throwteammate.ThrowPlayerStep.BouncePlayer to "Roll D8 to Bounce the Player",
             PassAccuracyRoll.ReRollDie to "Re-roll D6 to Pass the Ball",
             PassAccuracyRoll.RollDie to "Roll D6 to Pass the Ball",
             ThrowIn.RollDirection to "Roll D3 for Throw-in Direction",
@@ -434,8 +436,34 @@ class GameStatusMessageFactory(private val menuViewModel: MenuViewModel, private
             TheKickOff.TheKickDeviates to { isActiveClient, serverDiceRolls, state ->
                 "The Kick Deviates"
             },
-            ScatterRoll.RollDice to { _, _, _ ->
-                "Scatter Roll"
+            Bounce.RollDirection to { _, _, _ -> "Roll D8 to Bounce the ball" },
+            BouncePlayer.RollDirection to { _, _, state ->
+                val player = state.getContext<BouncePlayer.Context>().player
+                "Roll D8 to Bounce ${player.name}"
+            },
+            ScatterRoll.RollDice to { _, _, state ->
+                val scatter = state.getContext<ScatterRollContext>()
+                val player = when (scatter.target is ScatterTarget.Player) {
+                    true -> (scatter.target as ScatterTarget.Player).player
+                    false -> null
+                }
+                when {
+                    scatter.rollType != DiceRollType.BOUNCE -> "Scatter ${scatter.scatterRoll.size + 1} of ${scatter.diceCount}"
+                    player == null -> "Roll D8 to Bounce the ball"
+                    state.getContextOrNull<LaunchTeamMateContext>()?.fallOverWhenLanding == true -> "Roll D8 to Bounce ${player.name} before they Fall Over"
+                    else -> "Roll D8 to Bounce ${player.name}"
+                }
+            },
+            ScatterRoll.ChooseReroll to { isActiveClient, _, state ->
+                val skill = state.getContext<ScatterRollContext>().reroll!!.name
+                when (isActiveClient) {
+                    true -> "Re-roll this direction with $skill?"
+                    false -> "Waiting for opponent to decide whether to use $skill"
+                }
+            },
+            ScatterRoll.RerollDie to { _, _, state ->
+                val skill = state.getContext<ScatterRollContext>().reroll!!.name
+                "$skill Scatter Re-roll"
             },
             ShadowingStep.CheckIfShadowingIsAvailable to { isActiveClient, _, _ ->
                 when (isActiveClient) {
@@ -822,15 +850,6 @@ class GameStatusMessageFactory(private val menuViewModel: MenuViewModel, private
                 when (isActiveClient && !serverDiceRolls) {
                     true -> "Re-roll D6 to $action Player"
                     false -> null
-                }
-            },
-            LaunchTeamMateStep.BouncePlayer to { isActiveClient, serverDiceRolls, state ->
-                val context = state.getContext<LaunchTeamMateContext>()
-                val player = context.thrownPlayer?.name ?: "the player"
-                when {
-                    serverDiceRolls || !isActiveClient -> null
-                    context.fallOverWhenLanding -> "Roll D8 to Bounce $player before they Fall Over"
-                    else -> "Roll D8 to Bounce $player"
                 }
             },
             InjuryRoll.RollDice to { isActiveClient, serverDiceRolls, state ->

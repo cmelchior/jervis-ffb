@@ -37,6 +37,7 @@ import com.jervisffb.test.defaultSetup
 import com.jervisffb.test.dodge
 import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.moveTo
+import com.jervisffb.test.scatter
 import com.jervisffb.test.utils.SelectSingleBlockDieResult
 import com.jervisffb.test.utils.SelectSkillReroll
 import com.jervisffb.test.utils.TeamRerollSelected
@@ -149,7 +150,7 @@ class ChargeTests: JervisGameBB2025Test() {
                     PitchSquareSelected(11, 7),
                     6.d6, // Throw
                     NoRerollSelected(),
-                    DiceRollResults(2.d8, 2.d8, 2.d8),  // Scatter
+                    *scatter(2.d8, 2.d8, 2.d8),
                     6.d6 // Landing
                 ),
                 bounce = null
@@ -205,7 +206,7 @@ class ChargeTests: JervisGameBB2025Test() {
                     PitchSquareSelected(11, 7),
                     6.d6, // Kick
                     NoRerollSelected(),
-                    DiceRollResults(2.d8, 2.d8, 2.d8),  // Scatter
+                    *scatter(2.d8, 2.d8, 2.d8),
                     6.d6, // Landing
                     NoRerollSelected()
                 ),
@@ -229,7 +230,7 @@ class ChargeTests: JervisGameBB2025Test() {
             PitchSquareSelected(10, 4),
             6.d6,
             NoRerollSelected(),
-            DiceRollResults(4.d8, 4.d8, 4.d8),
+            *scatter(4.d8, 4.d8, 4.d8),
             6.d6,
             NoRerollSelected(),
         )

@@ -9,6 +9,7 @@ import com.jervisffb.engine.commands.context.RemoveContext
 import com.jervisffb.engine.commands.fsm.ExitProcedure
 import com.jervisffb.engine.commands.fsm.GotoNode
 import com.jervisffb.engine.common.context.ScatterRollContext
+import com.jervisffb.engine.common.context.ScatterTarget
 import com.jervisffb.engine.common.procedures.ScatterRoll
 import com.jervisffb.engine.common.procedures.WeatherRoll
 import com.jervisffb.engine.common.reports.ReportGameProgress
@@ -53,9 +54,11 @@ object ChangingWeather : Procedure() {
 
     object ScatterBall : ParentNode() {
         override fun onEnterNode(state: Game, rules: Rules): Command {
+            val ball = state.singleBall()
             return AddContext(
                 ScatterRollContext(
-                    from = state.singleBall().coordinates
+                    from = ball.coordinates,
+                    target = ScatterTarget.Ball(ball),
                 )
             )
         }

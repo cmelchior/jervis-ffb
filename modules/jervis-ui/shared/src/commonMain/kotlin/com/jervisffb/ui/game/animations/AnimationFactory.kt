@@ -7,16 +7,19 @@ import com.jervisffb.engine.actions.DiceRollResults
 import com.jervisffb.engine.actions.GameAction
 import com.jervisffb.engine.actions.Undo
 import com.jervisffb.engine.actions.safeDiceRollCast
+import com.jervisffb.engine.bb2020.procedures.Bounce
 import com.jervisffb.engine.bb2020.tables.KickOffEventResult2020
 import com.jervisffb.engine.bb2025.context.BallAndChainContext
+import com.jervisffb.engine.bb2025.procedures.BounceBall
 import com.jervisffb.engine.bb2025.procedures.TheKickOffEvent2025
 import com.jervisffb.engine.bb2025.procedures.actions.ballandchain.BallAndChainDirectionRoll
 import com.jervisffb.engine.bb2025.tables.KickOffEventResult2025
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.Catch
 import com.jervisffb.engine.common.procedures.CatchRoll
 import com.jervisffb.engine.common.procedures.FanFactorRolls
 import com.jervisffb.engine.common.procedures.PreGame
+import com.jervisffb.engine.common.procedures.ResolveBouncingBallLanding
+import com.jervisffb.engine.common.procedures.ScatterRoll
 import com.jervisffb.engine.common.procedures.TheKickOffEvent
 import com.jervisffb.engine.common.procedures.WeatherRoll
 import com.jervisffb.engine.common.procedures.actions.move.ScoringATouchdown
@@ -84,10 +87,14 @@ object AnimationFactory {
         // This event is a bit complicated to track as we don't fully know what happens during the KickOff Event
         val firstCatch = (
             stack.singleCurrentNode(CatchRoll.RollDie)
-                && !stack.containsNode(Bounce.ResolveCatch)
+                && !stack.containsNode(ResolveBouncingBallLanding.ResolveCatch)
                 && !stack.containsNode(Catch.CatchFailed)
         )
-        val firstBounce = (stack.singleCurrentNode(Bounce.RollDirection) && !stack.containsNode(Catch.CatchFailed))
+        val firstBounce = when (stack.currentNode()) {
+            Bounce.RollDirection -> true
+            ScatterRoll.RollDice -> stack.containsNode(BounceBall.ScatterBall)
+            else -> false
+        } && !stack.containsNode(ResolveBouncingBallLanding.ResolveBounce) && !stack.containsNode(Catch.CatchFailed)
         val isResolvingLanding = stack.containsNode(TheKickOffEvent.ResolveBallLanding)
         val touchBack = (stack.currentNode() == TheKickOffEvent2020.TouchBack) || (stack.currentNode() == TheKickOffEvent2025.TouchBack)
         if (

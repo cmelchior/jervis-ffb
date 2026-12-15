@@ -507,6 +507,8 @@ interface Rules : RulesParameters {
     // Procedures whose implementations differ because of ruleset-specific player effects
     val gameDrive: Procedure
     val beingSentOff: Procedure
+    // Procedure for resolving a bouncing ball until it is caught, goes out of bounds, or comes to rest.
+    val bounceBall: Procedure
     val movePlayerIntoSquare: Procedure
     val patchUpPlayer: Procedure
     val riskingInjuryRoll: Procedure

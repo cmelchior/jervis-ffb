@@ -232,8 +232,9 @@ object DialogFactory {
                     MultipleChoiceUserInputDialog.createWeatherRollDialog(id, rules)
                 }
 
-                is ScatterRoll.RollDice -> {
-                    MultipleChoiceUserInputDialog.createScatterRollDialog(id, rules)
+                ScatterRoll.RollDice,
+                ScatterRoll.RerollDie -> {
+                    MultipleChoiceUserInputDialog.createScatterRollDialog(id, rules, request.get<RollDice>().dice.size)
                 }
 
                 is ScoringATouchdown.InformOfTouchdown -> {

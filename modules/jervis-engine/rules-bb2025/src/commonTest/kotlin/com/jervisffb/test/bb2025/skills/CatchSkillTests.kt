@@ -25,6 +25,7 @@ import com.jervisffb.test.defaultSetup
 import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
+import com.jervisffb.test.scatter
 import com.jervisffb.test.throwBall
 import com.jervisffb.test.utils.SelectSkillReroll
 import com.jervisffb.test.utils.hasSkill
@@ -162,7 +163,7 @@ class CatchSkillTests: JervisGameBB2025Test() {
         )
         assertEquals(BallState.SCATTERED, state.currentBall().state)
         controller.rollForward(
-            DiceRollResults(2.d8, 4.d8, 8.d8), // Scatter ball, so it eventually ends up on the target anyway
+            *scatter(2.d8, 4.d8, 8.d8), // Scatter ball, so it eventually ends up on the target anyway
             1.d6, // Fail first catch roll
             SelectSkillReroll(SkillType.CATCH), // Reroll using Catch
             5.d6 // Catch succeed

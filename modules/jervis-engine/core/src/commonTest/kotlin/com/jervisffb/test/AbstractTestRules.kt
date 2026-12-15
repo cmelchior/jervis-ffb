@@ -145,6 +145,7 @@ open class AbstractTestRules: Rules {
     override val rushRoll: Procedure = DummyProcedure
     override val gameDrive: Procedure = DummyProcedure
     override val beingSentOff: Procedure = DummyProcedure
+    override val bounceBall: Procedure = DummyProcedure
     override val movePlayerIntoSquare: Procedure = DummyProcedure
     override val patchUpPlayer: Procedure = DummyProcedure
     override val riskingInjuryRoll: Procedure = DummyProcedure

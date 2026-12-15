@@ -25,7 +25,6 @@ import com.jervisffb.engine.commands.fsm.GotoNode
 import com.jervisffb.engine.common.commands.SetCurrentBall
 import com.jervisffb.engine.common.modifiers.BreakTackleModifier
 import com.jervisffb.engine.common.modifiers.MarkedModifier
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.dicerolls.D6WithPlayerRerollProcedure
 import com.jervisffb.engine.common.procedures.dicerolls.RerollData
 import com.jervisffb.engine.common.reports.ReportDodgeResult
@@ -486,7 +485,7 @@ object DodgeRoll: D6WithPlayerRerollProcedure() {
                 SetCurrentBall(ball),
             )
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             val context = state.getContext<DodgeRollContext>()
             val squareHasMoreBalls = state.pitch[context.startingSquare].balls.isNotEmpty()

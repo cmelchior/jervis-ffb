@@ -13,6 +13,7 @@ import com.jervisffb.engine.actions.SelectPlayerAction
 import com.jervisffb.engine.bb2025.procedures.actions.launchteammate.LaunchTeamMateStep
 import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
+import com.jervisffb.engine.common.procedures.ScatterRoll
 import com.jervisffb.engine.common.procedures.tables.injury.ArmourRoll
 import com.jervisffb.engine.common.procedures.tables.injury.InjuryRoll
 import com.jervisffb.engine.common.procedures.tables.injury.RiskingInjuryMode
@@ -33,6 +34,7 @@ import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.giveBallToPlayer
 import com.jervisffb.test.landingRoll
 import com.jervisffb.test.qualityRoll
+import com.jervisffb.test.scatter
 import com.jervisffb.test.squirmFree
 import com.jervisffb.test.useApothecary
 import com.jervisffb.test.utils.assertActive
@@ -80,12 +82,13 @@ class KickTeamMateTests : JervisGameBB2025Test() {
 
     @Test
     fun successfulKickDoesNotUseThrow() {
+        kicker.addSkill(SkillType.BULLSEYE)
         controller.rollForward(
             *activatePlayer(kicker, kick),
             PlayerSelected(teamMate),
             PitchSquareSelected(11, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(4.d8, 4.d8, 4.d8),
+            *scatter(4.d8, 4.d8, 4.d8), // Bullseye applies only to Throw Team-mate.
         )
         controller.rollForward(
             *landingRoll(6.d6)
@@ -120,7 +123,7 @@ class KickTeamMateTests : JervisGameBB2025Test() {
             PlayerSelected(teamMate),
             PitchSquareSelected(14, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(4.d8, 4.d8, 4.d8),
+            *scatter(4.d8, 4.d8, 4.d8),
         )
 
         // Scatter on top of opponent
@@ -140,7 +143,8 @@ class KickTeamMateTests : JervisGameBB2025Test() {
         assertEquals(opponent, state.getContext<RiskingInjuryContext>().player)
         controller.rollForward(DiceRollResults(1.d6, 1.d6))
         opponent.assertStunned()
-        assertEquals(LaunchTeamMateStep.BouncePlayer, controller.currentNode())
+        assertEquals(LaunchTeamMateStep.BouncePlayer, state.stack.get(-1).currentNode())
+        assertEquals(ScatterRoll.RollDice, controller.currentNode())
         assertEquals(teamMate, collisionSquare.thrownPlayer)
 
         // Bounce kicked player

@@ -2,7 +2,6 @@ package com.jervisffb.test.bb2025.skills
 
 import com.jervisffb.engine.actions.Cancel
 import com.jervisffb.engine.actions.Confirm
-import com.jervisffb.engine.actions.DiceRollResults
 import com.jervisffb.engine.actions.NoRerollSelected
 import com.jervisffb.engine.actions.PassTypeSelected
 import com.jervisffb.engine.actions.PitchSquareSelected
@@ -22,6 +21,7 @@ import com.jervisffb.test.activatePlayer
 import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
+import com.jervisffb.test.scatter
 import com.jervisffb.test.throwBall
 import com.jervisffb.test.utils.hasSkill
 import kotlin.test.BeforeTest
@@ -120,7 +120,7 @@ class AccurateTests: JervisGameBB2025Test() {
         )
         assertFalse(state.getContext<PassContext>().passingModifiers.contains(AccuracyModifier.ACCURATE))
         controller.rollForward(
-            DiceRollResults(2.d8, 2.d8, 4.d8), // Scatter
+            *scatter(2.d8, 2.d8, 4.d8),
             7.d8 // Bounce
         )
         assertEquals(PitchCoordinate(15, 5), state.singleBall().coordinates)

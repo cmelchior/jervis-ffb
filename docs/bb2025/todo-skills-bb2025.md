@@ -489,8 +489,9 @@ a test class in `modules/jervis-engine/src/commonTest/kotlin/dk/ilios/jervis/bb2
   - [x] +2 if ST4
   - [x] +3 if ST5 or more
 - [x] Bullseye
-  - [x] Work on superb throws
-  - [x] Does not work on Subpar throws 
+  - [x] Superb throws Scatter (2) instead of (3)
+  - [x] One Bullseye re-roll per Scatter (Superb and Subpar throws)
+  - [x] Team Re-rolls and Pro cannot re-roll the Scatter
 - [x] Grab
   - [x] Grab is optional
   - [x] Blocking player select any adjacent square to blocked player

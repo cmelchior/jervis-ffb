@@ -17,7 +17,6 @@ import com.jervisffb.engine.common.commands.SetCurrentBall
 import com.jervisffb.engine.common.context.BlockContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
 import com.jervisffb.engine.common.context.ThrowInContext
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.ThrowIn
 import com.jervisffb.engine.common.procedures.actions.move.ScoringATouchdown
 import com.jervisffb.engine.common.procedures.tables.injury.RiskingInjuryMode
@@ -143,7 +142,7 @@ object ResolveEventsInPushChainStep: Procedure() {
             val ball = getBouncingBall(context, state)
             return SetCurrentBall(ball)
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             return compositeCommandOf(
                 SetCurrentBall(null),

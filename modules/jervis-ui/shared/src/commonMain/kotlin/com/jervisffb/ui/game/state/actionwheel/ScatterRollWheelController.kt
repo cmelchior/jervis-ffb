@@ -6,23 +6,22 @@ import com.jervisffb.engine.ActionRequest
 import com.jervisffb.engine.actions.D8Result
 import com.jervisffb.engine.actions.DiceRollResults
 import com.jervisffb.engine.actions.GameAction
-import com.jervisffb.engine.actions.safeCast
+import com.jervisffb.engine.bb2020.procedures.Bounce
+import com.jervisffb.engine.bb2020.procedures.actions.throwteammate.BouncePlayer
 import com.jervisffb.engine.common.context.ScatterRollContext
 import com.jervisffb.engine.common.procedures.ScatterRoll
+import com.jervisffb.engine.ext.d8
 import com.jervisffb.engine.fsm.Node
 import com.jervisffb.engine.model.Game
 import com.jervisffb.engine.model.context.getContext
 import com.jervisffb.engine.model.locations.PitchCoordinate
 import com.jervisffb.engine.rules.DiceRollType
-import com.jervisffb.engine.rules.common.tables.RandomDirectionTemplate
 import com.jervisffb.ui.game.UiSnapshotAccumulator
-import com.jervisffb.ui.game.dialogs.wheel.ActionButtonData
 import com.jervisffb.ui.game.dialogs.wheel.ButtonId
 import com.jervisffb.ui.game.dialogs.wheel.ButtonLayoutMode
 import com.jervisffb.ui.game.dialogs.wheel.DieButtonData
 import com.jervisffb.ui.game.dialogs.wheel.MenuExpandMode
 import com.jervisffb.ui.game.dialogs.wheel.RollAnimationData
-import com.jervisffb.ui.game.icons.ActionIcon
 import com.jervisffb.ui.game.model.GuardedAction
 import com.jervisffb.ui.game.model.NoOpGuardedAction
 import com.jervisffb.ui.game.state.UiActionProvider
@@ -30,67 +29,62 @@ import com.jervisffb.ui.game.view.ActionWheelUiStateData
 import com.jervisffb.ui.menu.LocalPitchDataWrapper
 import kotlin.time.ExperimentalTime
 
-
-/**
- * Control Deviate rolls (1D8 + 1D6).
- */
 object ScatterRollWheelController : ActionWheelDialogController() {
+    override val nodes: Set<Node> = setOf(
+        ScatterRoll.RollDice,
+        ScatterRoll.RerollDie,
+        Bounce.RollDirection,
+        BouncePlayer.RollDirection,
+    )
 
-    override val nodes: Set<Node> = setOf(ScatterRoll.RollDice)
+    // Returns all D8 options in the order that reflect the outcome on the field
+    // This method excepts that the first value is listed Top and goes
+    // Clockwise.
+    private val allUiOptions = listOf(2, 3, 5, 8, 7, 6, 4, 1).map { it.d8 }
 
     override fun getActionWheelCenter(state: Game): PitchCoordinate {
-        return state.getContext<ScatterRollContext>().from
+        return when (state.stack.currentNode()) {
+            Bounce.RollDirection -> state.currentBall().coordinates
+            BouncePlayer.RollDirection -> state.getContext<BouncePlayer.Context>().from
+            else -> state.getContext<ScatterRollContext>().position
+        }
     }
 
+    private fun getRollType(state: Game): DiceRollType {
+        return when (state.stack.currentNode()) {
+            Bounce.RollDirection, BouncePlayer.RollDirection -> DiceRollType.BOUNCE
+            else -> state.getContext<ScatterRollContext>().rollType
+        }
+    }
     override fun onDecorateActions(
         acc: UiSnapshotAccumulator,
         provider: UiActionProvider,
         actions: ActionRequest,
         sharedData: LocalPitchDataWrapper,
     ) {
-        val diceButtons = (1..3).map {
-            DieButtonData(
-                id = ButtonId("scatter-3-$it"),
-                label = { "Scatter" },
-                diceRollType = DiceRollType.SCATTER,
-                diceValue = D8Result.random(),
-                action = NoOpGuardedAction,
-                options = D8Result.allOptions(),
-                expandable = true,
-                preferLtr = (it > 1),
+        if (nodes.contains(acc.stack.currentNode())) {
+            val buttons = allUiOptions.map { d8Option ->
+                DieButtonData(
+                    id = ButtonId("scatter-${d8Option.value}"),
+                    label = { null },
+                    diceValue = d8Option,
+                    action = GuardedAction(acc) { id -> provider.userActionSelected(id, d8Option) },
+                    options = D8Result.allOptions(),
+                    expandable = false,
+                    diceRollType = getRollType(acc.game),
+                )
+            }
+            val wheelState = ActionWheelUiStateData(
+                center = getActionWheelCenter(acc.game),
+                topItems = buttons,
+                topExpandMode = MenuExpandMode.FanOut(spread = 360f),
+                topAnimationType = ButtonLayoutMode.EXPEND_NEW_SUBMENU,
+                bottomAnimationType = ButtonLayoutMode.HIDE,
+                onDismiss = null,
+                animationOnly = false
             )
+            acc.addActionWheelEvent(wheelState)
         }
-        val actionButtons = listOf(
-            ActionButtonData(
-                id = ButtonId("confirm"),
-                label = {
-                    // The visual elements are different than the underlying list, so map them
-                    // back to the expected list
-                    val stringValues = RandomDirectionTemplate.getTemplateValues().toMap()
-                    val visibleButtons = listOf(diceButtons[1], diceButtons[0], diceButtons[2])
-                    "Confirm Roll: " + visibleButtons.joinToString("") {
-                        stringValues[it.diceValue] ?: "?"
-                    }
-                },
-                icon = ActionIcon.CONFIRM,
-                action = GuardedAction(acc) { id ->
-                    val dice = diceButtons.map { it.diceValue }
-                    provider.userActionSelected(id, DiceRollResults(dice))
-                }
-            )
-        )
-        val wheelState = ActionWheelUiStateData(
-            center = getActionWheelCenter(acc.game),
-            topItems = diceButtons,
-            topExpandMode = MenuExpandMode.Compact(),
-            topAnimationType = ButtonLayoutMode.EXPEND_NEW_SUBMENU,
-            bottomItems = actionButtons,
-            bottomExpandMode = MenuExpandMode.Compact(),
-            bottomAnimationType = ButtonLayoutMode.EXPEND_NEW_SUBMENU,
-            onDismiss = null,
-            animationOnly = false
-        )
-        acc.addActionWheelEvent(wheelState)
     }
 
     // Animate the result when it was not selected in the UI.
@@ -98,35 +92,42 @@ object ScatterRollWheelController : ActionWheelDialogController() {
         acc: UiSnapshotAccumulator,
         selectedAction: GameAction,
     ): Boolean {
-        val dice = selectedAction.safeCast<DiceRollResults>()
-        if (shouldAnimateAction(acc)) {
-            val diceButtons = (1..3).map {
-                DieButtonData(
-                    id = ButtonId("scatter-3-$it"),
-                    label = { "Scatter" },
-                    diceRollType = DiceRollType.SCATTER,
-                    diceValue = dice.rolls[it - 1],
-                    action = NoOpGuardedAction,
-                    options = D8Result.allOptions(),
-                    expandable = false,
-                    animateRoll = RollAnimationData(
-                        endValue = dice.rolls[it - 1],
-                    ),
-                )
-            }
-            val wheelState = ActionWheelUiStateData(
-                center = getActionWheelCenter(acc.game),
-                topItems = diceButtons,
-                topExpandMode = MenuExpandMode.Compact(),
-                topAnimationType = ButtonLayoutMode.ANIMATING_ROLL,
-                bottomItems = emptyList(),
-                bottomAnimationType = ButtonLayoutMode.CONTRACT_NEW_SUBMENU,
-                onDismiss = null,
-                animationOnly = true
+        val currentNode = acc.stack.currentNode()
+        if (!((nodes.contains(currentNode)) && shouldAnimateAction(acc))) return false
+
+        val roll = when (selectedAction) {
+            is DiceRollResults -> selectedAction.rolls.singleOrNull() as? D8Result
+            is D8Result -> selectedAction
+            else -> null
+        } ?: return false
+        val button = roll.let { d8Roll ->
+            val buttonId = ButtonId("scatter-${d8Roll.value}")
+            DieButtonData(
+                id = buttonId,
+                label = { "" },
+                diceRollType = getRollType(acc.game),
+                diceValue = d8Roll,
+                action = NoOpGuardedAction,
+                options = emptyList(),
+                expandable = false,
+                enabled = false,
+                animateRoll = RollAnimationData(
+                    endValue = d8Roll,
+                ),
             )
-            acc.addActionWheelEvent(wheelState)
-            return true
         }
-        return false
+        val wheelState = ActionWheelUiStateData(
+            center = getActionWheelCenter(acc.game),
+            topItems = listOf(button),
+            topExpandMode = MenuExpandMode.Compact(),
+            topAnimationType = ButtonLayoutMode.ANIMATING_ROLL,
+            bottomItems = emptyList(),
+            bottomAnimationType = ButtonLayoutMode.CONTRACT_NEW_SUBMENU,
+            onDismiss = null,
+            animationOnly = true,
+            bottomMessage = getRollType(acc.game).description
+        )
+        acc.addActionWheelEvent(wheelState)
+        return true
     }
 }

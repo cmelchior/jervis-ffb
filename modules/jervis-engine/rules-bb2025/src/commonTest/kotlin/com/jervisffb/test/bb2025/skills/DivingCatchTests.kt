@@ -31,6 +31,7 @@ import com.jervisffb.test.defaultSetup
 import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
+import com.jervisffb.test.scatter
 import com.jervisffb.test.throwBall
 import com.jervisffb.test.utils.TeamRerollSelected
 import com.jervisffb.test.utils.assertActive
@@ -135,7 +136,7 @@ class DivingCatchTests: JervisGameBB2025Test() {
             PassTypeSelected(PassType.STANDARD),
             PitchSquareSelected(14, 1),
             *throwBall(3.d6), // Throw Quick pass, needs 4+
-            DiceRollResults(2.d8, 8.d8, 1.d8), // Scatter to empty square
+            *scatter(2.d8, 8.d8, 1.d8), // Scatter to empty square
             PlayersSelected(listOf(catcher.id)),
             PlayerSelected(catcher.id),
             *catch(4.d6),
@@ -155,7 +156,7 @@ class DivingCatchTests: JervisGameBB2025Test() {
             PassTypeSelected(PassType.HAIL_MARY_PASS),
             PitchSquareSelected(3, 7), // H11 stands here
             *throwBall(6.d6),
-            DiceRollResults(2.d8, 5.d8, 7.d8), // Lands at [4,7]
+            *scatter(2.d8, 5.d8, 7.d8), // Lands at [4,7]
             PlayersSelected(listOf("H11".playerId)),
             PlayerSelected("H11".playerId), // Use Diving Catch
             *catch(6.d6, reroll = null),

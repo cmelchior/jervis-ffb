@@ -25,6 +25,7 @@ import com.jervisffb.test.giveBallToPlayer
 import com.jervisffb.test.landingRoll
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.qualityRoll
+import com.jervisffb.test.scatter
 import com.jervisffb.test.standardBlock
 import com.jervisffb.test.steadyFootingRoll
 import com.jervisffb.test.utils.assertActive
@@ -258,7 +259,7 @@ class ChainsawTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(10, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 6.d8, 5.d8), // Always scatter
+            *scatter(2.d8, 6.d8, 5.d8), // Always scatter
             *landingRoll(1.d6),
         )
         controller.rollForward(

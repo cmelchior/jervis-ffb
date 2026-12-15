@@ -67,8 +67,6 @@ import com.jervisffb.ui.game.state.actionwheel.AwayTeamFanFactorRoll
 import com.jervisffb.ui.game.state.actionwheel.BadHabitsRollWheelController
 import com.jervisffb.ui.game.state.actionwheel.BallAndChainDirectionWheelController
 import com.jervisffb.ui.game.state.actionwheel.BoneHeadWheelController
-import com.jervisffb.ui.game.state.actionwheel.BounceBallRollWheelController
-import com.jervisffb.ui.game.state.actionwheel.BouncePlayerRollWheelController
 import com.jervisffb.ui.game.state.actionwheel.BreatheFireWheelController
 import com.jervisffb.ui.game.state.actionwheel.BribeRollWheelController
 import com.jervisffb.ui.game.state.actionwheel.BrilliantCoachingKickingTeamRollWheelController
@@ -121,6 +119,7 @@ import com.jervisffb.ui.game.state.actionwheel.RegenerationInducementReRollWheel
 import com.jervisffb.ui.game.state.actionwheel.RegenerationWheelController
 import com.jervisffb.ui.game.state.actionwheel.RushBB2020WheelController
 import com.jervisffb.ui.game.state.actionwheel.RushWheelController
+import com.jervisffb.ui.game.state.actionwheel.ScatterRerollWheelController
 import com.jervisffb.ui.game.state.actionwheel.ScatterRollWheelController
 import com.jervisffb.ui.game.state.actionwheel.SecureTheBallWheelController
 import com.jervisffb.ui.game.state.actionwheel.SelectBlockTypeWheelController
@@ -208,6 +207,7 @@ import com.jervisffb.ui.game.state.indicators.PitchStatusIndicator
 import com.jervisffb.ui.game.state.indicators.PreGamePlayerAndRefereeStatusIndicator
 import com.jervisffb.ui.game.state.indicators.PushDirectionArrowStatusIndicator
 import com.jervisffb.ui.game.state.indicators.RecoverPlayerStatusIndicator
+import com.jervisffb.ui.game.state.indicators.ScatterDirectionArrowIndicator
 import com.jervisffb.ui.game.state.indicators.SwoopDirectionArrowIndicator
 import com.jervisffb.ui.game.state.indicators.TeamFeatureStatusIndicator
 import com.jervisffb.ui.game.state.indicators.TeamRerollStatusIndicator
@@ -305,6 +305,7 @@ class UiGameController(
         PreGamePlayerAndRefereeStatusIndicator,
         PushDirectionArrowStatusIndicator,
         RecoverPlayerStatusIndicator,
+        ScatterDirectionArrowIndicator,
         SwoopDirectionArrowIndicator,
         TeamFeatureStatusIndicator,
         TeamRerollStatusIndicator,
@@ -317,8 +318,6 @@ class UiGameController(
         AlwaysHungryWheelController,
         AlwaysHungrySquirmFreeWheelController,
         AnimalSavageryWheelController,
-        BounceBallRollWheelController,
-        BouncePlayerRollWheelController,
         BoneHeadWheelController,
         BreatheFireWheelController,
         CatchWheelController,
@@ -357,6 +356,7 @@ class UiGameController(
         SelectPlayerActionWheelController,
         SelectBlockTypeWheelController,
         ScatterRollWheelController,
+        ScatterRerollWheelController,
         SwoopDirectionWheelController,
         SwoopDistanceWheelController,
         TeamCaptainWheelController,

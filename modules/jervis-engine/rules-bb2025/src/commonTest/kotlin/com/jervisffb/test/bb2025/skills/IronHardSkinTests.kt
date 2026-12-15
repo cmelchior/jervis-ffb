@@ -25,6 +25,7 @@ import com.jervisffb.test.followUp
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.projectileVomitRoll
 import com.jervisffb.test.qualityRoll
+import com.jervisffb.test.scatter
 import com.jervisffb.test.standardBlock
 import com.jervisffb.test.utils.assertActive
 import com.jervisffb.test.utils.assertNoActivePlayer
@@ -182,7 +183,7 @@ class IronHardSkinTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(12, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(1.d8, 7.d8, 5.d8), // Hit target square
+            *scatter(1.d8, 7.d8, 5.d8), // Hit target square
             DiceRollResults(3.d6, 6.d6), // Armour roll
             Confirm, // Use Iron Hard Skin
             2.d8, // Bounce to empty square

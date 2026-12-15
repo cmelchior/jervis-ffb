@@ -24,7 +24,6 @@ import com.jervisffb.engine.common.commands.SetTurnOver
 import com.jervisffb.engine.common.context.ActivatePlayerContext
 import com.jervisffb.engine.common.context.CatchContext
 import com.jervisffb.engine.common.context.HandOffContext
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.Catch
 import com.jervisffb.engine.common.procedures.actions.move.ResolveMoveTypeStep
 import com.jervisffb.engine.common.procedures.getResetPlayerTemporaryModifiersCommands
@@ -214,7 +213,7 @@ object HandOffAction : Procedure() {
         override fun onEnterNode(state: Game, rules: Rules): Command {
             return SetBallState.bouncing(state.currentBall())
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             return GotoNode(ChooseStepAfterHandOff)
         }

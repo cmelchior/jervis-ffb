@@ -18,7 +18,6 @@ import com.jervisffb.engine.commands.context.UpdateContext
 import com.jervisffb.engine.commands.fsm.ExitProcedure
 import com.jervisffb.engine.commands.fsm.GotoNode
 import com.jervisffb.engine.common.commands.SetTurnOver
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.reports.ReportNoBallAffectingAction
 import com.jervisffb.engine.common.reports.ReportSkillUsed
 import com.jervisffb.engine.fsm.ActionNode
@@ -208,7 +207,7 @@ object SecureTheBallStep: Procedure() {
             // of where the ball ends up.
             return state.activePlayer?.let { SetTurnOver(TurnOver.STANDARD) }
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command = ExitProcedure()
     }
 }

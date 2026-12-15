@@ -22,6 +22,7 @@ import com.jervisffb.test.dodge
 import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.landingRoll
 import com.jervisffb.test.moveTo
+import com.jervisffb.test.scatter
 import com.jervisffb.test.utils.assertProne
 import com.jervisffb.test.utils.assertStanding
 import kotlin.test.BeforeTest
@@ -54,7 +55,7 @@ class StrongArmTests: JervisGameBB2025Test() {
         controller.rollForward(
             4.d6, // Should only succeed with +1 from Strong Arm
             NoRerollSelected(),
-            DiceRollResults(4.d8, 4.d8, 4.d8), // Always scatter
+            *scatter(4.d8, 4.d8, 4.d8), // Always scatter
             *landingRoll(6.d6)
         )
         awayTeam["A13".playerId].assertStanding()
@@ -76,7 +77,7 @@ class StrongArmTests: JervisGameBB2025Test() {
         controller.rollForward(
             5.d6, // Should only succeed with +1 from Strong Arm
             NoRerollSelected(),
-            DiceRollResults(4.d8, 4.d8, 4.d8), // Always scatter
+            *scatter(4.d8, 4.d8, 4.d8), // Always scatter
             *landingRoll(6.d6)
         )
         awayTeam["A13".playerId].assertStanding()
@@ -95,7 +96,7 @@ class StrongArmTests: JervisGameBB2025Test() {
             Cancel, // Do not use Strong Arm
             4.d6, // Should only succeed with +1 from Strong Arm
             NoRerollSelected(), // Subpar throw
-            DiceRollResults(4.d8, 4.d8, 4.d8), // Always scatter
+            *scatter(4.d8, 4.d8, 4.d8), // Always scatter
             *landingRoll(3.d6), // Fail landing
             DiceRollResults(1.d6, 1.d6),
         )

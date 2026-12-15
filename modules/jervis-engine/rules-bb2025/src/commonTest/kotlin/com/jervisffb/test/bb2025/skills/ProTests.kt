@@ -37,6 +37,7 @@ import com.jervisffb.test.followUp
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.proRoll
 import com.jervisffb.test.qualityRoll
+import com.jervisffb.test.scatter
 import com.jervisffb.test.standardBlock
 import com.jervisffb.test.utils.SelectSingleBlockDieResult
 import com.jervisffb.test.utils.SelectSkillReroll
@@ -230,7 +231,7 @@ class ProTests: JervisGameBB2025Test() {
             PlayerSelected(thrownPlayer),
             PitchSquareSelected(10, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 6.d8, 5.d8), // Always scatter
+            *scatter(2.d8, 6.d8, 5.d8), // Always scatter
             1.d6, // Failed Landing
         )
         val rerollOptions = controller.getAvailableActions().get<SelectRerollOption>().options

@@ -32,6 +32,7 @@ import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.giveBallToPlayer
 import com.jervisffb.test.landingRoll
 import com.jervisffb.test.qualityRoll
+import com.jervisffb.test.scatter
 import com.jervisffb.test.throwBall
 import com.jervisffb.test.utils.TeamRerollSelected
 import com.jervisffb.test.utils.assertCoordinates
@@ -186,7 +187,7 @@ class DisturbingPresenceTests: JervisGameBB2025Test() {
             PassTypeSelected(PassType.STANDARD),
             PitchSquareSelected(11, 8),
             *throwBall(4.d6), // Inaccurate Pass
-            DiceRollResults(4.d8, 2.d8, 5.d8) // Scatter back to the original target
+            *scatter(4.d8, 2.d8, 5.d8) // Scatter back to the original target
         )
         interceptor.agility = 1 // Make interceptor super human
         controller.rollForward(

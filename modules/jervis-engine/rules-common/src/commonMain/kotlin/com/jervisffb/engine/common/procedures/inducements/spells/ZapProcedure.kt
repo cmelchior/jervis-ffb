@@ -20,7 +20,6 @@ import com.jervisffb.engine.commands.fsm.GotoNode
 import com.jervisffb.engine.common.comm.SetInducementEffectUsed
 import com.jervisffb.engine.common.commands.SetCurrentBall
 import com.jervisffb.engine.common.context.ResolveInducementEffectsContext
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.reports.ReportZapResult
 import com.jervisffb.engine.fsm.ActionNode
 import com.jervisffb.engine.fsm.Node
@@ -143,7 +142,7 @@ object ZapProcedure: Procedure() {
                 SetBallState.bouncing(ball),
             )
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             return compositeCommandOf(
                 SetCurrentBall(null),

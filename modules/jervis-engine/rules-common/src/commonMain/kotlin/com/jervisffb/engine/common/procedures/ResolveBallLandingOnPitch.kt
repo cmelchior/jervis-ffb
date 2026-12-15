@@ -268,7 +268,7 @@ object ResolveBallLandingOnPitch: Procedure() {
                 SetBallState.bouncing(ball),
             )
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             // Bounce will handle all follow-up steps until Ball is at rest, so just exit here
             return ExitProcedure()

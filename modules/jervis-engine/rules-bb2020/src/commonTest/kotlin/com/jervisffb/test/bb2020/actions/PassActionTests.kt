@@ -35,6 +35,7 @@ import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
 import com.jervisffb.test.rushTo
+import com.jervisffb.test.scatter
 import com.jervisffb.test.throwBall
 import com.jervisffb.test.utils.assertCoordinates
 import kotlin.test.BeforeTest
@@ -324,7 +325,7 @@ class PassActionTests: JervisGameBB2020Test() {
         )
         assertEquals(PassingType.INACCURATE, state.getContext<PassContext>().passingResult)
         controller.rollForward(
-            DiceRollResults(2.d8, 8.d8, 4.d8), // Scatter
+            *scatter(2.d8, 8.d8, 4.d8),
             *catch(4.d6),
         )
         assertTrue(awayTeam["A6".playerId].hasBall())
@@ -485,7 +486,7 @@ class PassActionTests: JervisGameBB2020Test() {
             PassTypeSelected(PassType.STANDARD),
             PitchSquareSelected(13, 10),
             *throwBall(4.d6), // Pass - Inaccurate
-            DiceRollResults(4.d8, 2.d8, 5.d8) // Scatter back to the original target
+            *scatter(4.d8, 2.d8, 5.d8) // Scatter back to the original target
         )
         assertEquals(PassingType.INACCURATE, state.getContext<PassContext>().passingResult)
         homeTeam["H2".playerId].agility = 1 // Make interceptor super human
@@ -580,7 +581,7 @@ class PassActionTests: JervisGameBB2020Test() {
             PlayerSelected("H2".playerId), // Select Interceptor
             6.d6, // Deflect
             2.d6, // Fail Intercept
-            DiceRollResults(1.d8, 1.d8, 1.d8), // Scatter
+            *scatter(1.d8, 1.d8, 1.d8),
             2.d8 // Bounce
         )
         assertEquals(BallState.ON_GROUND, state.singleBall().state)
@@ -620,7 +621,7 @@ class PassActionTests: JervisGameBB2020Test() {
             PlayerSelected("H2".playerId), // Select Interceptor
             6.d6, // Deflect
             2.d6, // Fail Intercept
-            DiceRollResults(2.d8, 7.d8, 2.d8), // Scatter
+            *scatter(2.d8, 7.d8, 2.d8),
             6.d6 // Catch
         )
         // Results in a turnover
@@ -639,7 +640,7 @@ class PassActionTests: JervisGameBB2020Test() {
             PassTypeSelected(PassType.STANDARD),
             PitchSquareSelected(10, 0), // Empty square
             *throwBall(3.d6), // Inaccurate pass
-            DiceRollResults(2.d8, 2.d8, 2.d8),
+            *scatter(2.d8), // Scatter out of the pitch
         )
         assertEquals(PitchCoordinate(10, -1), state.getContext<PassContext>().target)
         assertEquals(PitchCoordinate(10, -1), state.singleBall().coordinates)
@@ -651,7 +652,7 @@ class PassActionTests: JervisGameBB2020Test() {
         )
         controller.rollForward(
             *catch(2.d6), // Fail intercept
-            DiceRollResults(4.d8, 4.d8, 4.d8), // Scatter from interceptor
+            *scatter(4.d8, 4.d8, 4.d8), // Scatter from interceptor
             4.d8 // Bounce
         )
         // Turnover
@@ -670,7 +671,7 @@ class PassActionTests: JervisGameBB2020Test() {
             PassTypeSelected(PassType.STANDARD),
             PitchSquareSelected(10, 0), // Empty square
             *throwBall(3.d6), // Inaccurate pass
-            DiceRollResults(2.d8, 2.d8, 2.d8),
+            *scatter(2.d8), // Scatter out of the pitch
         )
 
         assertEquals(PitchCoordinate(10, -1), state.getContext<PassContext>().target)
@@ -683,7 +684,7 @@ class PassActionTests: JervisGameBB2020Test() {
         )
         controller.rollForward(
             *catch(2.d6), // Fail intercept
-            DiceRollResults(1.d8, 1.d8, 1.d8), // Scatter from interceptor, goes out of bounds at [9, 0]
+            *scatter(1.d8, 1.d8), // Scatter from interceptor, goes out of bounds at [9, 0]
             2.d3, // Throw-in direction
             DiceRollResults(1.d6, 2.d6), // Throw-in distance
             4.d8 // Bounce

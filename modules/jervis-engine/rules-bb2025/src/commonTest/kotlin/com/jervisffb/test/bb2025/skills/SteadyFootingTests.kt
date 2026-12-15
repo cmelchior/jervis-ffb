@@ -32,6 +32,7 @@ import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
 import com.jervisffb.test.qualityRoll
 import com.jervisffb.test.rushRoll
+import com.jervisffb.test.scatter
 import com.jervisffb.test.standardBlock
 import com.jervisffb.test.steadyFootingRoll
 import com.jervisffb.test.utils.TeamRerollSelected
@@ -250,7 +251,7 @@ class SteadyFootingTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(10, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(2.d8, 6.d8, 5.d8), // Always scatter
+            *scatter(2.d8, 6.d8, 5.d8), // Always scatter
             *landingRoll(1.d6),
             Confirm, // Use Steady Footing
             *steadyFootingRoll(6.d6),
@@ -269,7 +270,7 @@ class SteadyFootingTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(12, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(1.d8, 7.d8, 5.d8), // Hit target square
+            *scatter(1.d8, 7.d8, 5.d8), // Hit target square
             DiceRollResults(6.d6, 6.d6), // Armour roll
             DiceRollResults(1.d6, 1.d6), // Stunned
             2.d8, // Bounce to empty square
@@ -296,7 +297,7 @@ class SteadyFootingTests: JervisGameBB2025Test() {
             PlayerSelected("A13".playerId),
             PitchSquareSelected(12, 5),
             *qualityRoll(6.d6),
-            DiceRollResults(1.d8, 7.d8, 5.d8), // Hit target square
+            *scatter(1.d8, 7.d8, 5.d8), // Hit target square
             DiceRollResults(6.d6, 6.d6), // Armour roll
             DiceRollResults(1.d6, 1.d6), // Stunned
             2.d8, // Bounce to empty square

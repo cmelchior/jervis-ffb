@@ -244,7 +244,7 @@ object Pickup : Procedure() {
                 }
             )
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command = ExitProcedure()
     }
 

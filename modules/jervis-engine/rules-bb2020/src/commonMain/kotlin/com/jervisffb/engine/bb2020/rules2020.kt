@@ -8,6 +8,7 @@ import com.jervisffb.engine.bb2020.inducements.InducementType2020
 import com.jervisffb.engine.bb2020.modifiers.PlayerStatusEffectType2020
 import com.jervisffb.engine.bb2020.procedures.AnimalSavageryStep
 import com.jervisffb.engine.bb2020.procedures.BoneHeadRoll
+import com.jervisffb.engine.bb2020.procedures.Bounce
 import com.jervisffb.engine.bb2020.procedures.GameDrive
 import com.jervisffb.engine.bb2020.procedures.ReallyStupidRoll
 import com.jervisffb.engine.bb2020.procedures.SetupTeam
@@ -448,6 +449,7 @@ abstract class Rules2020(
     @Transient override val rushRoll: Procedure = RushRoll
     @Transient override val gameDrive: Procedure = GameDrive
     @Transient override val beingSentOff: Procedure = BeingSentOff
+    @Transient override val bounceBall: Procedure = Bounce
     @Transient override val movePlayerIntoSquare: Procedure = MovePlayerIntoSquare
     @Transient override val patchUpPlayer: Procedure = PatchUpPlayer
     @Transient override val riskingInjuryRoll: Procedure = RiskingInjuryRoll

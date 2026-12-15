@@ -41,6 +41,7 @@ import com.jervisffb.test.proRoll
 import com.jervisffb.test.puntDirection
 import com.jervisffb.test.puntDistance
 import com.jervisffb.test.qualityRoll
+import com.jervisffb.test.scatter
 import com.jervisffb.test.throwBall
 import com.jervisffb.test.utils.SelectSkillReroll
 import com.jervisffb.test.utils.TeamRerollSelected
@@ -122,7 +123,7 @@ class ProbabilitySmokeTests: JervisGameBB2025Test() {
             PassTypeSelected(PassType.STANDARD),
             PitchSquareSelected(14, 1),
             *throwBall(3.d6),
-            DiceRollResults(2.d8, 8.d8, 4.d8),
+            *scatter(2.d8, 8.d8, 4.d8),
             *catch(4.d6),
         )
 

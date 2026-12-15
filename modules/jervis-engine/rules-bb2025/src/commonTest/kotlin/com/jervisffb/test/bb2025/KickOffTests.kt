@@ -6,7 +6,8 @@ import com.jervisffb.engine.actions.PitchSquareSelected
 import com.jervisffb.engine.actions.PlayerSelected
 import com.jervisffb.engine.actions.SelectPitchLocation
 import com.jervisffb.engine.actions.SelectPlayer
-import com.jervisffb.engine.common.procedures.Bounce
+import com.jervisffb.engine.bb2025.procedures.BounceBall
+import com.jervisffb.engine.common.procedures.ScatterRoll
 import com.jervisffb.engine.ext.d6
 import com.jervisffb.engine.ext.d8
 import com.jervisffb.engine.ext.dblock
@@ -244,7 +245,8 @@ class KickOffTests: JervisGameBB2025Test() {
         )
         // Instead of asking for reroll (since no team reroll is available), we
         // should go directly to bounce
-        assertEquals(Bounce.RollDirection, controller.currentNode())
+        assertEquals(BounceBall.ScatterBall, state.stack.get(-1).currentNode())
+        assertEquals(ScatterRoll.RollDice, controller.currentNode())
     }
 
     @Test

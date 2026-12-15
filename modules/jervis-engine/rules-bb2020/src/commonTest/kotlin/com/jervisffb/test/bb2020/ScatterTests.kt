@@ -12,6 +12,7 @@ import com.jervisffb.test.defaultBB2020Pregame
 import com.jervisffb.test.defaultKickOffHomeTeam
 import com.jervisffb.test.defaultSetup
 import com.jervisffb.test.ext.rollForward
+import com.jervisffb.test.scatter
 import com.jervisffb.test.utils.assertCoordinates
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,7 +43,7 @@ class ScatterTests: JervisGameBB2020Test() {
         assertEquals(BallState.SCATTERED, state.currentBall().state)
         assertEquals(1, controller.getAvailableActions().size)
         controller.rollForward(
-            DiceRollResults(2.d8, 1.d8, 7.d8), // Scatter due to weather
+            *scatter(2.d8, 1.d8, 7.d8), // Scatter due to weather
             2.d8 // Bounce
         )
         assertEquals(BallState.ON_GROUND, state.singleBall().state)
@@ -60,7 +61,7 @@ class ScatterTests: JervisGameBB2020Test() {
                 kickoffEvent = arrayOf(
                     DiceRollResults(4.d6, 4.d6), // Weather change (to trigger scatter)
                     DiceRollResults(3.d6, 4.d6), // Roll Perfect Conditions
-                    DiceRollResults(2.d8, 4.d8, 8.d8), // Scatter to square with player
+                    *scatter(2.d8, 4.d8, 8.d8), // Scatter to square with player
                 ),
                 bounce = null
             ),
@@ -92,7 +93,7 @@ class ScatterTests: JervisGameBB2020Test() {
         player.hasTackleZones = false
         assertFalse(rules.canCatch(player))
         controller.rollForward(
-            DiceRollResults(2.d8, 4.d8, 8.d8), // Scatter to square with player
+            *scatter(2.d8, 4.d8, 8.d8), // Scatter to square with player
             7.d8 // Bounce
         )
         assertEquals(BallState.ON_GROUND, state.singleBall().state)
@@ -118,7 +119,7 @@ class ScatterTests: JervisGameBB2020Test() {
         assertEquals(BallState.SCATTERED, state.currentBall().state)
         assertEquals(1, controller.getAvailableActions().size)
         controller.rollForward(
-            DiceRollResults(2.d8, 1.d8, 7.d8), // Scatter due to weather
+            *scatter(2.d8, 1.d8, 7.d8), // Scatter due to weather
         )
         assertEquals(BallState.BOUNCING, state.currentBall().state)
         controller.rollForward(

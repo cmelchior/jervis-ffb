@@ -365,6 +365,11 @@ fun useBribe(value: Boolean) = when (value) {
     false -> Cancel
 }
 
+fun useBullseye(value: Boolean) = when (value) {
+    true -> Confirm
+    false -> Cancel
+}
+
 fun foulAppearanceRoll(roll: D6Result = 6.d6, reroll: GameAction? = NoRerollSelected()) = arrayOf(
     roll,
     reroll,
@@ -508,6 +513,8 @@ fun throwBall(roll: D6Result = 6.d6, reroll: GameAction? = NoRerollSelected()) =
 )
 
 fun throwIn(roll: D3Result) = roll
+
+fun scatter(vararg rolls: D8Result): Array<out D8Result> = rolls
 
 fun bounce(roll: D8Result) = roll
 

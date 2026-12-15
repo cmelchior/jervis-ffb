@@ -1,6 +1,5 @@
 package com.jervisffb.test.bb2025.skills
 
-import com.jervisffb.engine.actions.DiceRollResults
 import com.jervisffb.engine.actions.PassTypeSelected
 import com.jervisffb.engine.actions.PitchSquareSelected
 import com.jervisffb.engine.actions.SelectPitchLocation
@@ -22,6 +21,7 @@ import com.jervisffb.test.activatePlayer
 import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
+import com.jervisffb.test.scatter
 import com.jervisffb.test.throwBall
 import kotlin.test.BeforeTest
 import kotlin.test.Ignore
@@ -71,7 +71,7 @@ class HailMaryPassTests: JervisGameBB2025Test() {
             PassTypeSelected(PassType.HAIL_MARY_PASS),
             PitchSquareSelected(0, 7), // Will pass over LoS with players from Home Team
             *throwBall(6.d6),
-            DiceRollResults(2.d8, 5.d8, 7.d8),
+            *scatter(2.d8, 5.d8, 7.d8),
             4.d8 // Bounce
         )
         assertEquals(PitchCoordinate(0, 7), state.singleBall().coordinates)
@@ -94,7 +94,7 @@ class HailMaryPassTests: JervisGameBB2025Test() {
         }
         controller.rollForward(
             *throwBall(6.d6),
-            DiceRollResults(3.d8, 3.d8, 3.d8),
+            *scatter(3.d8, 3.d8, 3.d8),
             3.d8 // Bounce
         )
         assertEquals(PitchCoordinate(22, 3), state.singleBall().coordinates)
@@ -117,7 +117,7 @@ class HailMaryPassTests: JervisGameBB2025Test() {
         }
         controller.rollForward(
             *throwBall(6.d6),
-            DiceRollResults(7.d8, 7.d8, 7.d8),
+            *scatter(7.d8, 7.d8, 7.d8),
             7.d8 // Bounce
         )
         assertEquals(PitchCoordinate(0, 4), state.singleBall().coordinates)

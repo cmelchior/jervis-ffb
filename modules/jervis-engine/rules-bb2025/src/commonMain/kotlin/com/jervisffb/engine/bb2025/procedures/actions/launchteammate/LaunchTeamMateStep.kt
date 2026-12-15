@@ -4,19 +4,16 @@ import com.jervisffb.engine.actions.Cancel
 import com.jervisffb.engine.actions.CancelWhenReady
 import com.jervisffb.engine.actions.Confirm
 import com.jervisffb.engine.actions.ConfirmWhenReady
-import com.jervisffb.engine.actions.ContinueWhenReady
-import com.jervisffb.engine.actions.D8Result
-import com.jervisffb.engine.actions.Dice
 import com.jervisffb.engine.actions.GameAction
 import com.jervisffb.engine.actions.GameActionDescriptor
 import com.jervisffb.engine.actions.PitchSquareSelected
-import com.jervisffb.engine.actions.RollDice
 import com.jervisffb.engine.actions.SelectPitchLocation
 import com.jervisffb.engine.actions.TargetSquare
 import com.jervisffb.engine.bb2025.context.AlwaysHungryContext
 import com.jervisffb.engine.bb2025.context.SwoopContext
 import com.jervisffb.engine.bb2025.procedures.injury.FallingOver2025
 import com.jervisffb.engine.bb2025.procedures.injury.KnockedDown2025
+import com.jervisffb.engine.bb2025.skills.Bullseye
 import com.jervisffb.engine.commands.Command
 import com.jervisffb.engine.commands.SetBallLocation
 import com.jervisffb.engine.commands.SetBallState
@@ -28,24 +25,21 @@ import com.jervisffb.engine.commands.context.RemoveContext
 import com.jervisffb.engine.commands.context.UpdateContext
 import com.jervisffb.engine.commands.fsm.ExitProcedure
 import com.jervisffb.engine.commands.fsm.GotoNode
-import com.jervisffb.engine.commands.probabiliy.AddChanceObservation
 import com.jervisffb.engine.common.commands.SetCurrentBall
 import com.jervisffb.engine.common.commands.SetTurnOver
 import com.jervisffb.engine.common.context.LaunchTeamMateContext
 import com.jervisffb.engine.common.context.RiskingInjuryContext
 import com.jervisffb.engine.common.context.ScatterRollContext
+import com.jervisffb.engine.common.context.ScatterTarget
 import com.jervisffb.engine.common.context.ThrowInContext
 import com.jervisffb.engine.common.modifiers.LandingModifier
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.ScatterRoll
 import com.jervisffb.engine.common.procedures.ThrowIn
 import com.jervisffb.engine.common.procedures.actions.launchteammate.LandingRoll
 import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchMode
 import com.jervisffb.engine.common.procedures.actions.launchteammate.LaunchTeamMateResult
 import com.jervisffb.engine.common.procedures.actions.move.ScoringATouchdown
-import com.jervisffb.engine.common.procedures.dicerolls.createFinalTableLookupObservation
 import com.jervisffb.engine.common.procedures.tables.injury.RiskingInjuryMode
-import com.jervisffb.engine.common.reports.ReportDiceRoll
 import com.jervisffb.engine.common.reports.ReportLaunchTeamMateQuality
 import com.jervisffb.engine.common.reports.ReportLaunchedPlayerGoingOutOfBounds
 import com.jervisffb.engine.common.reports.ReportPlayerBounce
@@ -59,7 +53,6 @@ import com.jervisffb.engine.fsm.Node
 import com.jervisffb.engine.fsm.ParentNode
 import com.jervisffb.engine.fsm.Procedure
 import com.jervisffb.engine.fsm.castAction
-import com.jervisffb.engine.fsm.castDiceRoll
 import com.jervisffb.engine.model.BallState
 import com.jervisffb.engine.model.Game
 import com.jervisffb.engine.model.Team
@@ -68,6 +61,7 @@ import com.jervisffb.engine.model.context.LandingRollContext
 import com.jervisffb.engine.model.context.MovePlayerIntoSquareContext
 import com.jervisffb.engine.model.context.ScoringATouchDownContext
 import com.jervisffb.engine.model.context.getContext
+import com.jervisffb.engine.model.getSkillOrNull
 import com.jervisffb.engine.model.isSkillAvailable
 import com.jervisffb.engine.model.locations.PitchCoordinate
 import com.jervisffb.engine.model.modifiers.DiceModifier
@@ -228,43 +222,8 @@ object LaunchTeamMateStep: Procedure(), ChanceObservationHandler {
             val context = state.getContext<LaunchTeamMateContext>()
             return compositeCommandOf(
                 SetPlayerLocation(context.thrownPlayer!!, context.target!!, isThrown = true),
-                when (context.qualityRollResult == LaunchTeamMateResult.SUPERB) {
-                    true -> GotoNode(ChooseToUseBullseye)
-                    false -> GotoNode(CheckForSwoop)
-                }
+                GotoNode(CheckForSwoop)
             )
-        }
-    }
-
-    object ChooseToUseBullseye: ActionNode() {
-        override fun actionOwner(state: Game, rules: Rules): Team {
-            return state.getContext<LaunchTeamMateContext>().thrower.team
-        }
-        override fun getAvailableActions(state: Game, rules: Rules): List<GameActionDescriptor> {
-            val context = state.getContext<LaunchTeamMateContext>()
-            val thrower = context.thrower
-            val hasSkill = thrower.isSkillAvailable(SkillType.BULLSEYE)
-            val isSuperbThrow = (context.qualityRollResult == LaunchTeamMateResult.SUPERB)
-            return when (hasSkill && isSuperbThrow) {
-                true -> listOf(ConfirmWhenReady, CancelWhenReady)
-                else -> listOf(ContinueWhenReady)
-            }
-        }
-        override fun applyAction(action: GameAction, state: Game, rules: Rules): Command {
-            val context = state.getContext<LaunchTeamMateContext>()
-            val useSkill = (action is Confirm)
-            return when (useSkill) {
-                true -> {
-                    val landsAt = context.target ?: INVALID_GAME_STATE("No target at: $context")
-                    val nextNode = getNextNodeWhenLanding(state, landsAt)
-                    compositeCommandOf(
-                        ReportSkillUsed(context.thrower, SkillType.BULLSEYE),
-                        UpdateContext(context.copy(target = landsAt)),
-                        GotoNode(nextNode)
-                    )
-                }
-                false -> GotoNode(CheckForSwoop)
-            }
         }
     }
 
@@ -274,7 +233,7 @@ object LaunchTeamMateStep: Procedure(), ChanceObservationHandler {
             val player = context.thrownPlayer ?: INVALID_GAME_STATE("No thrown player in: $context")
             return when (player.isSkillAvailable(SkillType.SWOOP)) {
                 true -> null
-                false -> ScatterPlayer
+                false -> getScatterNode(state)
             }
         }
         override fun onEnterNode(state: Game, rules: Rules): Command {
@@ -287,10 +246,13 @@ object LaunchTeamMateStep: Procedure(), ChanceObservationHandler {
         override fun onExitNode(state: Game, rules: Rules): Command {
             val swoopContext = state.getContext<SwoopContext>()
             val swoopUsed = (swoopContext.selectedDirection != null)
-            if (!swoopUsed) return compositeCommandOf(
-                RemoveContext(swoopContext),
-                GotoNode(ScatterPlayer)
-            )
+            if (!swoopUsed) {
+                return compositeCommandOf(
+                    RemoveContext(swoopContext),
+                    GotoNode(getScatterNode(state))
+                )
+            }
+
             val throwContext = state.getContext<LaunchTeamMateContext>()
             val landsAt = swoopContext.landsAt ?: INVALID_GAME_STATE("No landsAt in: $throwContext")
             val nextNode = getNextNodeWhenLanding(state, landsAt)
@@ -306,55 +268,78 @@ object LaunchTeamMateStep: Procedure(), ChanceObservationHandler {
         }
     }
 
-    // For Superb and Subpar throws, the player will Scatter(3) before
-    // attempting to land.
+    // BB2025 Errata (November 2026). Bullseye is optional. On a Superb
+    // Throw, the Coach may use it to Scatter(2) instead of Scatter(3).
+    object ChooseToUseBullseye: ActionNode() {
+        override fun actionOwner(state: Game, rules: Rules): Team {
+            return state.getContext<LaunchTeamMateContext>().thrower.team
+        }
+        override fun getAvailableActions(state: Game, rules: Rules): List<GameActionDescriptor> {
+            return listOf(ConfirmWhenReady, CancelWhenReady)
+        }
+        override fun applyAction(action: GameAction, state: Game, rules: Rules): Command {
+            val context = state.getContext<LaunchTeamMateContext>()
+            val useSkill = (action == Confirm)
+            return when (useSkill) {
+                true -> compositeCommandOf(
+                    ReportSkillUsed(context.thrower, SkillType.BULLSEYE),
+                    UpdateContext(context.copy(scatterCount = 2)),
+                    GotoNode(ScatterPlayer),
+                )
+                false -> GotoNode(ScatterPlayer)
+            }
+        }
+    }
+
+    // BB2025 Errata (November 2026). Bullseye allows one Scatter die to
+    // be re-rolled once per Scatter on a Throw Team-mate Action.
     object ScatterPlayer: ParentNode() {
         override fun onEnterNode(state: Game, rules: Rules): Command {
             val context = state.getContext<LaunchTeamMateContext>()
-            val scatterContext = ScatterRollContext(
-                from = context.thrownPlayer!!.coordinates
-            )
-            return AddContext(scatterContext)
+            val thrownPlayer = context.thrownPlayer!!
+            return AddContext(ScatterRollContext(
+                from = thrownPlayer.coordinates,
+                diceCount = context.scatterCount,
+                target = ScatterTarget.Player(thrownPlayer),
+                reroll = context.thrower.getSkillOrNull<Bullseye>().takeIf { canUseBullsEye(context) },
+            ))
         }
+
         override fun getChildProcedure(state: Game, rules: Rules): Procedure = ScatterRoll
+
         override fun onExitNode(state: Game, rules: Rules): Command {
-            val scatterContext = state.getContext<ScatterRollContext>()
-            val throwContext = state.getContext<LaunchTeamMateContext>()
-            val thrownPlayer = throwContext.thrownPlayer!!
-            return if (scatterContext.outOfBoundsAt != null) {
-                compositeCommandOf(
-                    SetPlayerLocation(
-                        player = thrownPlayer,
-                        location = scatterContext.landsAt!!,
-                        isThrown = false,
-                    ),
-                    UpdateContext(
-                        throwContext.copy(
-                            target = scatterContext.landsAt,
-                            outOfBoundsAt = scatterContext.outOfBoundsAt
-                        )
-                    ),
-                    RemoveContext<ScatterRollContext>(),
-                    ReportLaunchedPlayerGoingOutOfBounds(throwContext, scatter = true),
-                    GotoNode(ResolveLandingInTheCrowd)
-                )
-            } else {
-                val landsAt = scatterContext.landsAt!!
-                compositeCommandOf(
-                    SetPlayerLocation(
-                        player = thrownPlayer,
-                        location = landsAt,
-                        isThrown = true,
-                    ),
-                    UpdateContext(throwContext.copy(target = landsAt)),
-                    RemoveContext<ScatterRollContext>(),
-                    when {
-                        state.pitch[landsAt].isOccupied() -> GotoNode(ResolveLandingInOccupiedSquare)
-                        else -> GotoNode(ResolveLandingInEmptySquare)
-                    }
-                )
-            }
+            return resolveScatterLanding(state, state.getContext<ScatterRollContext>())
         }
+    }
+
+    // Returns Bullseye if the thrower can use it during this launch.
+    private fun canUseBullsEye(context: LaunchTeamMateContext): Boolean {
+        if (!context.thrower.isSkillAvailable(SkillType.BULLSEYE)) return false
+        return when (context.mode) {
+            LaunchMode.THROW -> true
+            LaunchMode.KICK -> false
+        }
+    }
+
+    // Only ask the Coach about Bullseye when it can reduce the Scatter, i.e. on a Superb Throw.
+    private fun getScatterNode(state: Game): Node {
+        val context = state.getContext<LaunchTeamMateContext>()
+        return when (canUseBullsEye(context) && context.qualityRollResult == LaunchTeamMateResult.SUPERB) {
+            true -> ChooseToUseBullseye
+            false -> ScatterPlayer
+        }
+    }
+
+    private fun resolveScatterLanding(state: Game, scatter: ScatterRollContext): Command {
+        val context = state.getContext<LaunchTeamMateContext>()
+        val landsAt = scatter.landsAt ?: INVALID_GAME_STATE("No landing square after Scatter: $scatter")
+        return compositeCommandOf(
+            SetPlayerLocation(context.thrownPlayer!!, landsAt, isThrown = (scatter.outOfBoundsAt == null)),
+            UpdateContext(context.copy(target = landsAt, outOfBoundsAt = scatter.outOfBoundsAt)),
+            RemoveContext<ScatterRollContext>(),
+            scatter.outOfBoundsAt?.let { ReportLaunchedPlayerGoingOutOfBounds(context, scatter = true) },
+            GotoNode(getNextNodeWhenLanding(state, landsAt)),
+        )
     }
 
     /**
@@ -411,56 +396,42 @@ object LaunchTeamMateStep: Procedure(), ChanceObservationHandler {
     }
 
     object BounceBallAfterFumbledKick : ParentNode() {
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             return compositeCommandOf(SetCurrentBall(null), ExitProcedure())
         }
     }
 
     // Resolve a thrown player bouncing from their current location.
-    object BouncePlayer: ActionNode() {
-        override fun actionOwner(state: Game, rules: Rules): Team = state.getContext<LaunchTeamMateContext>().thrower.team
-        override fun getAvailableActions(state: Game, rules: Rules): List<GameActionDescriptor> {
-            return listOf(RollDice(Dice.D8, type = DiceRollType.BOUNCE))
+    object BouncePlayer: ParentNode() {
+        override fun onEnterNode(state: Game, rules: Rules): Command {
+            val context = state.getContext<LaunchTeamMateContext>()
+            return AddContext(ScatterRollContext(
+                from = context.thrownPlayer!!.coordinates,
+                diceCount = 1,
+                target = ScatterTarget.Player(context.thrownPlayer!!),
+                rollType = DiceRollType.BOUNCE,
+                rollOwner = context.thrower.team,
+            ))
         }
-        override fun applyAction(action: GameAction, state: Game, rules: Rules): Command {
-            return castDiceRoll<D8Result>(action) { bounceRoll ->
-                val throwContext = state.getContext<LaunchTeamMateContext>()
-                val direction = rules.direction(bounceRoll)
-                val chanceObservation = createFinalTableLookupObservation(
-                    state = state,
-                    team = throwContext.thrower.team,
-                    rollType = DiceRollType.BOUNCE,
-                    dice = listOf(bounceRoll),
-                    favorableOutcomes = 1,
-                    possibleOutcomes = D8Result.SIDES,
-                )
-                val thrownPlayer = throwContext.thrownPlayer!!
-                val target = thrownPlayer.coordinates.move(direction, steps = 1)
-                val landingNode = getNextNodeWhenLanding(state, target)
-                compositeCommandOf(
-                    ReportDiceRoll(DiceRollType.BOUNCE, bounceRoll),
-                    chanceObservation?.let(::AddChanceObservation),
-                    SetPlayerLocation(
-                        player = thrownPlayer,
-                        location = target,
-                        isThrown = true,
-                    ),
-                    UpdateContext(
-                        throwContext.copy(
-                            target = target,
-                            outOfBoundsAt = if (landingNode == ResolveLandingInTheCrowd) thrownPlayer.coordinates else null
-                        )
-                    ),
-                    if (landingNode == ResolveLandingInTheCrowd) {
-                        ReportLaunchedPlayerGoingOutOfBounds(throwContext, scatter = false)
-                    } else {
-                        ReportPlayerBounce(throwContext, target)
 
-                    },
-                    GotoNode(landingNode)
-                )
-            }
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = ScatterRoll
+
+        override fun onExitNode(state: Game, rules: Rules): Command {
+            val context = state.getContext<LaunchTeamMateContext>()
+            val scatter = state.getContext<ScatterRollContext>()
+            val target = scatter.position
+            val landingNode = getNextNodeWhenLanding(state, target)
+            return compositeCommandOf(
+                RemoveContext(scatter),
+                SetPlayerLocation(context.thrownPlayer!!, target, isThrown = true),
+                UpdateContext(context.copy(target = target, outOfBoundsAt = scatter.outOfBoundsAt)),
+                when (scatter.outOfBoundsAt) {
+                    null -> ReportPlayerBounce(context, target)
+                    else -> ReportLaunchedPlayerGoingOutOfBounds(context, scatter = false)
+                },
+                GotoNode(landingNode),
+            )
         }
     }
 
@@ -667,7 +638,7 @@ object LaunchTeamMateStep: Procedure(), ChanceObservationHandler {
             val ball = state.balls.first { it.state == BallState.BOUNCING }
             return SetCurrentBall(ball)
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             // All outcomes are determined inside Bounce, so just exit here.
             return compositeCommandOf(

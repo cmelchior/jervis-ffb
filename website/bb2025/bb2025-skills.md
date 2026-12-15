@@ -158,16 +158,26 @@ of Big Hand on Secure the Ball actions
     well."
 
 ## Page 126 - Bullseye
-Bullseye is an optional skill, but in most scenarios a Coach would always choose
-to use it.
+With the November 2026 errata, the behavior of Bullseye was changed. Jervis
+implements the new behavior.
 
-The only exception seems to be when you want to try to throw a player further
-than is allowed, which can only be achieved by having the player scatter.
+While the skill is optional, Jervis assumes that most players will always use 
+it, so The "Bullseye" Auto Action is enabled by default but can be disabled in 
+the Auto Actions menu.
 
-For this reason, Jervis automatically uses Bullseye, unless that target square
-is at max range.
+The Scatter(2) and reroll are two distinct effects. So it is still possible to
+reroll scatter dice on a subpar throw.
 
-This behavior can be disabled in the Auto Actions menu.
+The rules specify that you roll each Scatter in sequence, Jervis implements this
+behavior and asks for the Bullseye after each roll (if still available).
+
+Scatter rolls can only be rerolled using Bullseye, neither team rerolls nor Pro
+can be used,
+
+!!! bloodbowl "Errata November 2026"
+
+    Bullseye allows one Scatter re-roll during a Throw Team-mate Action
+    and can reduce a Superb Throw to Scatter(2).
 
 ## Page 126 - Chainsaw
 
@@ -989,9 +999,9 @@ use Sure Hands, before asking the attacker to use Strip Ball.
     so have no effect.
 
 ## Page 136 - Swoop
-It looks like it is a prerequisite for Swoop that the thrown player would 
-Scatter. This e.g., means that Swoop cannot be used on a fumbled throw or when 
-the thrower is using Bullseye (nor would it make sense).
+Jervis offers Swoop when the thrown player would Scatter. This includes a
+Superb Throw with Bullseye. Using Swoop replaces the Scatter, so there is no
+Scatter die for Bullseye to re-roll.
 
 Also, the Swoop roll is not a single "dice pool", but consists of two separate 
 rolls. This means that rerolls can be used on both rolls, but you need to choose

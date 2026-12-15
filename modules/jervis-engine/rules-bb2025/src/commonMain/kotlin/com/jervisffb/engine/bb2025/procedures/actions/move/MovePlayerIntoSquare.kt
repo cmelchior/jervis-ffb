@@ -21,7 +21,6 @@ import com.jervisffb.engine.common.commands.SetCurrentBall
 import com.jervisffb.engine.common.commands.SetPlayerIntermediateState
 import com.jervisffb.engine.common.commands.SetTurnOver
 import com.jervisffb.engine.common.context.RiskingInjuryContext
-import com.jervisffb.engine.common.procedures.Bounce
 import com.jervisffb.engine.common.procedures.dicerolls.createFinalAtLeastObservation
 import com.jervisffb.engine.common.procedures.tables.injury.RiskingInjuryMode
 import com.jervisffb.engine.common.procedures.tables.prayers.TreacherousTrapdoor
@@ -119,7 +118,7 @@ object MovePlayerIntoSquare : Procedure(), ChanceObservationHandler {
                 SetCurrentBall(ball)
             )
         }
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command {
             return compositeCommandOf(
                 SetCurrentBall(null),
@@ -204,7 +203,7 @@ object MovePlayerIntoSquare : Procedure(), ChanceObservationHandler {
     }
 
     object BounceAfterTrapdoor : ParentNode() {
-        override fun getChildProcedure(state: Game, rules: Rules): Procedure = Bounce
+        override fun getChildProcedure(state: Game, rules: Rules): Procedure = rules.bounceBall
         override fun onExitNode(state: Game, rules: Rules): Command = compositeCommandOf(SetCurrentBall(null), ExitProcedure())
     }
 }

@@ -1,7 +1,6 @@
 package com.jervisffb.test.bb2025.actions
 
 import com.jervisffb.engine.actions.Cancel
-import com.jervisffb.engine.actions.DiceRollResults
 import com.jervisffb.engine.actions.EndAction
 import com.jervisffb.engine.actions.PassTypeSelected
 import com.jervisffb.engine.actions.PitchSquareSelected
@@ -33,6 +32,7 @@ import com.jervisffb.test.ext.rollForward
 import com.jervisffb.test.moveTo
 import com.jervisffb.test.pickup
 import com.jervisffb.test.rushTo
+import com.jervisffb.test.scatter
 import com.jervisffb.test.throwBall
 import com.jervisffb.test.utils.assertCoordinates
 import com.jervisffb.test.utils.makeDistracted
@@ -322,7 +322,7 @@ class PassActionTests: JervisGameBB2025Test() {
         )
         assertEquals(PassingType.INACCURATE, state.getContext<PassContext>().passingResult)
         controller.rollForward(
-            DiceRollResults(2.d8, 8.d8, 4.d8), // Scatter
+            *scatter(2.d8, 8.d8, 4.d8),
             *catch(4.d6),
         )
         assertTrue(awayTeam["A6".playerId].hasBall())
@@ -381,7 +381,7 @@ class PassActionTests: JervisGameBB2025Test() {
         assertEquals(Range.SHORT_PASS, context.range)
         assertEquals(PassingType.INACCURATE, context.passingResult)
         controller.rollForward(
-            DiceRollResults(2.d8, 8.d8, 4.d8), // Scatter
+            *scatter(2.d8, 8.d8, 4.d8),
             *catch(4.d6),
         )
         assertTrue(awayTeam["A6".playerId].hasBall())
@@ -523,7 +523,7 @@ class PassActionTests: JervisGameBB2025Test() {
             PassTypeSelected(PassType.STANDARD),
             PitchSquareSelected(13, 10),
             *throwBall(4.d6), // Inaccurate Pass
-            DiceRollResults(4.d8, 2.d8, 5.d8) // Scatter back to the original target
+            *scatter(4.d8, 2.d8, 5.d8) // Scatter back to the original target
         )
         assertEquals(PassingType.INACCURATE, state.getContext<PassContext>().passingResult)
         homeTeam["H2".playerId].agility = 1 // Make interceptor super human
@@ -554,7 +554,7 @@ class PassActionTests: JervisGameBB2025Test() {
             PassTypeSelected(PassType.STANDARD),
             PitchSquareSelected(9, 9),
             *throwBall(3.d6), // Pass - Inaccurate
-            DiceRollResults(5.d8, 5.d8, 5.d8) // Scatter to [12, 9]
+            *scatter(5.d8, 5.d8, 5.d8) // Scatter to [12, 9]
         )
         assertEquals(PassingType.INACCURATE, state.getContext<PassContext>().passingResult)
         assertEquals(2, rules.calculateMarks(state, homeTeam, homeTeam["H2".playerId].coordinates))

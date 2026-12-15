@@ -238,11 +238,11 @@ class MultipleChoiceUserInputDialog(
             )
         }
 
-        fun createScatterRollDialog(id: GameActionId, rules: Rules): UserInputDialog {
+        fun createScatterRollDialog(id: GameActionId, rules: Rules, diceCount: Int): UserInputDialog {
             return MultipleChoiceUserInputDialog(
                 title = "Scatter Roll",
-                message = "Roll 3D8 to scatter the ball",
-                dice = listOf(Pair(Dice.D8, D8Result.allOptions()), Pair(Dice.D8, D8Result.allOptions()), Pair(Dice.D8, D8Result.allOptions())),
+                message = "Roll ${diceCount}D8 for Scatter",
+                dice = List(diceCount) { Pair(Dice.D8, D8Result.allOptions()) },
                 result = { dice: DiceRollResults ->
                     dice.joinToString(prefix = "[", postfix = "]") { result: DieResult ->
                         if (result is D8Result) {

@@ -11,6 +11,7 @@ import com.jervisffb.engine.bb2025.modifiers.PlayerStatusEffectType2025
 import com.jervisffb.engine.bb2025.procedures.AnimalSavageryStep
 import com.jervisffb.engine.bb2025.procedures.BB7KickOffDeviateRoll
 import com.jervisffb.engine.bb2025.procedures.BoneHeadRoll
+import com.jervisffb.engine.bb2025.procedures.BounceBall
 import com.jervisffb.engine.bb2025.procedures.GameDrive
 import com.jervisffb.engine.bb2025.procedures.ReallyStupidRoll
 import com.jervisffb.engine.bb2025.procedures.SetupTeam
@@ -432,6 +433,7 @@ abstract class Rules2025(
     @Transient override val rushRoll: Procedure = RushRoll
     @Transient override val gameDrive: Procedure = GameDrive
     @Transient override val beingSentOff: Procedure = BeingSentOff
+    @Transient override val bounceBall: Procedure = BounceBall
     @Transient override val movePlayerIntoSquare: Procedure = MovePlayerIntoSquare
     @Transient override val patchUpPlayer: Procedure = PatchUpPlayer
     @Transient override val riskingInjuryRoll: Procedure = RiskingInjuryRoll

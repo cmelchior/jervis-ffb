@@ -129,6 +129,7 @@ val coreSerializerModule = SerializersModule {
         subclass(com.jervisffb.engine.rules.common.procedures.BlockDieRoll::class)
         subclass(com.jervisffb.engine.rules.common.procedures.D3DieRoll::class)
         subclass(com.jervisffb.engine.rules.common.procedures.D6DieRoll::class)
+        subclass(com.jervisffb.engine.rules.common.procedures.D8DieRoll::class)
     }
     polymorphic(com.jervisffb.engine.rules.common.roster.Position::class) {
         subclass(com.jervisffb.engine.rules.common.roster.RosterPosition::class)
